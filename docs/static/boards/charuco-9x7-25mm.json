@@ -1,0 +1,22 @@
+{
+  "board": {
+    "squares_across": 9,
+    "squares_down": 7,
+    "square_mm": 25.0,
+    "marker_mm": 18.75,
+    "dictionary": "DICT_4X4_50"
+  },
+  "margin_mm": 5.0,
+  "page_mm": [
+    235.0,
+    185.0
+  ],
+  "png_pixels_per_mm": 10.0,
+  "plate_mm": [
+    235.0,
+    185.0,
+    4.0
+  ],
+  "inlay_mm": 0.6,
+  "stl_mirrored": true
+}
