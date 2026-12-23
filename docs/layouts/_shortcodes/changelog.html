@@ -1,0 +1,41 @@
+{{/*
+  Show the CHANGELOG.md of the repository root, for content/reference/changelog.md. hugo.toml mounts it
+  at assets/CHANGELOG.md. Call the shortcode as {{% changelog %}}, so that its headings are part of the
+  page. The shortcode removes the first line, "# Changelog", because the page title is already the H1.
+  The build fails if the file is missing.
+
+  Each release has the same "### Added" and "### Changed" headings, so the shortcode numbers their ids:
+  "changed", "changed_1", "changed_2". A heading below "## [Unreleased]" gets the id
+  "unreleased-changed", so that a new entry does not take the id of a release.
+*/}}
+{{- with resources.Get "CHANGELOG.md" -}}
+  {{- $markdown := .Content | replaceRE `\A# [^\n]*\n+` "" -}}
+  {{- $inUnreleased := false -}}
+  {{- $inFence := false -}}
+  {{- $timesSeen := dict -}}
+  {{- $lines := slice -}}
+  {{- range split $markdown "\n" -}}
+    {{- $line := . -}}
+    {{- if hasPrefix $line "```" -}}
+      {{- $inFence = not $inFence -}}
+    {{- else if and (not $inFence) (hasPrefix $line "## ") -}}
+      {{- $inUnreleased = findRE `(?i)^## \[?unreleased` $line | len | lt 0 -}}
+    {{- else if and (not $inFence) (hasPrefix $line "### ") -}}
+      {{- $slug := strings.TrimPrefix "### " $line | strings.TrimSpace | anchorize -}}
+      {{- $headingId := "" -}}
+      {{- if $inUnreleased -}}
+        {{- $headingId = printf "unreleased-%s" $slug -}}
+      {{- else -}}
+        {{- $count := index $timesSeen $slug | default 0 -}}
+        {{- $headingId = cond (eq $count 0) $slug (printf "%s_%d" $slug $count) -}}
+        {{- $timesSeen = merge $timesSeen (dict $slug (add $count 1)) -}}
+      {{- end -}}
+      {{- $line = printf "%s {#%s}" (strings.TrimRight " " $line) $headingId -}}
+    {{- end -}}
+    {{- $lines = $lines | append $line -}}
+  {{- end -}}
+  {{- /* safeHTML: the text is Markdown. Hugo must render it, not escape it. */ -}}
+  {{- delimit $lines "\n" | safeHTML -}}
+{{- else -}}
+  {{- errorf "changelog shortcode: CHANGELOG.md not found (hugo.toml mounts ../CHANGELOG.md at assets/CHANGELOG.md), in %s" $.Page.File.Path -}}
+{{- end -}}

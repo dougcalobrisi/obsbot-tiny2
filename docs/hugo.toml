@@ -1,0 +1,69 @@
+# Hugo configuration for the obsbot-tiny2 documentation site.
+#
+# GitHub Pages hosts the site. Readers see it at doug.sh/docs/obsbot-tiny2/, which is a proxy for
+# Pages. The workflow does not override baseURL. `hugo server` overrides it for a local preview.
+baseURL = "https://doug.sh/docs/obsbot-tiny2/"
+title = "obsbot-tiny2"
+
+disablePathToLower = true
+enableGitInfo = false
+
+# The site has no tag or category pages.
+disableKinds = ["taxonomy", "term"]
+
+# The heading ids are the same as on GitHub, so that an anchor works in the two places.
+[markup.goldmark.parser]
+  autoHeadingIDType = "github"
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+[markup.highlight]
+  noClasses = false
+  tabWidth = 4
+
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 3
+
+[params]
+  # The <title> of the home page, for search results.
+  HomeTitle = "obsbot-tiny2: Control the OBSBOT Tiny 2 Camera from Python"
+  BookTheme = "auto"
+  BookSection = "/"
+  BookSearch = true
+  BookComments = false
+  BookEditLink = "https://github.com/dougcalobrisi/obsbot-tiny2/edit/main/docs/{{ .Path }}"
+  BookPortableLinks = "error"
+  BookToC = true
+
+[menu]
+[[menu.after]]
+  name = "GitHub"
+  url = "https://github.com/dougcalobrisi/obsbot-tiny2"
+  weight = 10
+[[menu.after]]
+  name = "obsbot-tiny2 on PyPI"
+  url = "https://pypi.org/project/obsbot-tiny2/"
+  weight = 20
+[[menu.after]]
+  name = "obsbot-tiny2-mcp on PyPI"
+  url = "https://pypi.org/project/obsbot-tiny2-mcp/"
+  weight = 30
+
+# The shared doug.sh look (doug-sh-docs) over the hugo-book theme. go.mod and go.sum pin the
+# versions. The first import has priority.
+[module]
+  [[module.imports]]
+    path = "github.com/dougcalobrisi/doug-sh-docs"
+  [[module.imports]]
+    path = "github.com/alex-shpak/hugo-book"
+
+  # The changelog shortcode reads the CHANGELOG.md of the repository root, so there is no copy.
+  # A mount replaces the default mount of Hugo for its kind, so this file mounts assets/ again.
+  [[module.mounts]]
+    source = "../CHANGELOG.md"
+    target = "assets/CHANGELOG.md"
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
