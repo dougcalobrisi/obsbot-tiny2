@@ -1,0 +1,323 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Do a dry run: examine the packages, but do not publish them"
+        required: false
+        type: boolean
+        default: false
+      create_tag:
+        description: "Make the git tag and the GitHub release after the publish"
+        required: false
+        type: boolean
+        default: true
+      next_version:
+        description: "The next version on main. If empty: the next minor version, or the final version after a pre-release"
+        required: false
+        type: string
+        default: ""
+      resume_partial_release:
+        description: "Only to repeat a release that failed part-way, on the same commit: do not fail for versions that are already on PyPI"
+        required: false
+        type: boolean
+        default: false
+
+# Jobs that publish or tag ask for more in their own "permissions" blocks.
+permissions:
+  contents: read
+
+# One release at a time. A second run waits for the first one.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: A real release runs from main
+        if: ${{ !inputs.dry_run && github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::Start a real release from the main branch."
+          exit 1
+
+      - name: Check that all versions agree
+        id: version
+        run: |
+          source scripts/common.sh
+          VERSION=$(get_pyproject_version)
+          list_versions
+          if ! all_versions_are "$VERSION"; then
+            echo "::error::The versions are not equal. Run 'make sync-version VERSION=x.y.z'."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      # A bad value must stop the run here, not after the packages are published.
+      - name: Check next_version
+        if: ${{ inputs.next_version != '' }}
+        env:
+          NEXT_VERSION: ${{ inputs.next_version }}
+        run: |
+          if ! echo "$NEXT_VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+)?$'; then
+            echo "::error::Invalid next_version: $NEXT_VERSION"
+            exit 1
+          fi
+
+      # This runs before anything is published, because a tag that cannot be
+      # pushed later would leave a release without a tag. A tag that points at
+      # this commit is correct: an earlier run of this release made it.
+      - name: Check tag is available
+        if: ${{ inputs.create_tag && !inputs.dry_run }}
+        env:
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          # Not inside an "if": if the remote does not answer, the step fails.
+          REMOTE_REFS=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")
+          # An annotated tag has two lines. The "^{}" line gives the commit.
+          TAG_COMMIT=$(echo "$REMOTE_REFS" | awk '
+            $2 ~ /\^\{\}$/ { peeled_commit = $1 }
+            { tag_object = $1 }
+            END { if (peeled_commit != "") print peeled_commit; else if (tag_object != "") print tag_object }
+          ')
+          if [ -z "$TAG_COMMIT" ]; then
+            echo "Tag $TAG is available"
+          elif [ "$TAG_COMMIT" = "$GITHUB_SHA" ]; then
+            echo "::notice::Tag $TAG points at this commit. This run continues an earlier release."
+          else
+            echo "::error::Tag $TAG points at $TAG_COMMIT, not at this commit ($GITHUB_SHA). Set a new version."
+            exit 1
+          fi
+
+  ci:
+    needs: preflight
+    uses: ./.github/workflows/ci.yml
+
+  publish-core:
+    needs: [preflight, ci]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          version: "0.14.0"
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      - name: Build package
+        run: ./scripts/build-python.sh obsbot-tiny2
+
+      - name: Validate package
+        run: uv run --no-project --with twine -- twine check dist/obsbot-tiny2/*
+
+      - name: Check the version of the built files
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          source scripts/common.sh
+          check_artifacts obsbot-tiny2 "$VERSION"
+
+      - name: Check whether this version is already on PyPI
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          RESUME_PARTIAL_RELEASE: ${{ inputs.resume_partial_release }}
+        run: ./scripts/check-pypi.sh obsbot-tiny2 "$VERSION"
+
+      - name: Publish to PyPI (Trusted Publishing)
+        if: ${{ !inputs.dry_run }}
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/obsbot-tiny2
+          # Only a resumed release can leave out files that PyPI already has.
+          skip-existing: ${{ inputs.resume_partial_release }}
+
+      - name: Dry run summary
+        if: ${{ inputs.dry_run }}
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: echo "Dry run. A real run publishes obsbot-tiny2 $VERSION to PyPI"
+
+  publish-mcp:
+    needs: [preflight, publish-core]
+    runs-on: ubuntu-latest
+    environment: pypi-mcp
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          version: "0.14.0"
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      # obsbot-tiny2-mcp requires this exact version of obsbot-tiny2.
+      - name: Wait for obsbot-tiny2 on PyPI
+        if: ${{ !inputs.dry_run }}
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: ./scripts/wait-for-pypi.sh obsbot-tiny2 "$VERSION"
+
+      - name: Build package
+        run: ./scripts/build-python.sh obsbot-tiny2-mcp
+
+      - name: Validate package
+        run: uv run --no-project --with twine -- twine check dist/obsbot-tiny2-mcp/*
+
+      - name: Check the version of the built files
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          source scripts/common.sh
+          check_artifacts obsbot-tiny2-mcp "$VERSION"
+
+      - name: Check whether this version is already on PyPI
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          RESUME_PARTIAL_RELEASE: ${{ inputs.resume_partial_release }}
+        run: ./scripts/check-pypi.sh obsbot-tiny2-mcp "$VERSION"
+
+      - name: Publish to PyPI (Trusted Publishing)
+        if: ${{ !inputs.dry_run }}
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/obsbot-tiny2-mcp
+          # Only a resumed release can leave out files that PyPI already has.
+          skip-existing: ${{ inputs.resume_partial_release }}
+
+      - name: Dry run summary
+        if: ${{ inputs.dry_run }}
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: echo "Dry run. A real run publishes obsbot-tiny2-mcp $VERSION to PyPI"
+
+  create-release:
+    needs: [preflight, publish-core, publish-mcp]
+    if: ${{ inputs.create_tag && !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Create and push tag
+        env:
+          TAG: v${{ needs.preflight.outputs.version }}
+        run: |
+          # An earlier run of this release can have pushed the tag already.
+          REMOTE_REFS=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")
+          TAG_COMMIT=$(echo "$REMOTE_REFS" | awk '
+            $2 ~ /\^\{\}$/ { peeled_commit = $1 }
+            { tag_object = $1 }
+            END { if (peeled_commit != "") print peeled_commit; else if (tag_object != "") print tag_object }
+          ')
+          if [ "$TAG_COMMIT" = "$GITHUB_SHA" ]; then
+            echo "Tag $TAG already points at this commit"
+            exit 0
+          elif [ -n "$TAG_COMMIT" ]; then
+            echo "::error::Tag $TAG points at $TAG_COMMIT, not at this commit ($GITHUB_SHA)"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin "refs/tags/$TAG"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
+        with:
+          tag_name: "v${{ needs.preflight.outputs.version }}"
+          name: "Release v${{ needs.preflight.outputs.version }}"
+          prerelease: ${{ contains(needs.preflight.outputs.version, 'a') || contains(needs.preflight.outputs.version, 'b') || contains(needs.preflight.outputs.version, 'rc') }}
+          generate_release_notes: true
+          body: |
+            **PyPI**:
+            [obsbot-tiny2 ${{ needs.preflight.outputs.version }}](https://pypi.org/project/obsbot-tiny2/${{ needs.preflight.outputs.version }}/),
+            [obsbot-tiny2-mcp ${{ needs.preflight.outputs.version }}](https://pypi.org/project/obsbot-tiny2-mcp/${{ needs.preflight.outputs.version }}/)
+
+  # Start the next development cycle on main.
+  bump-next:
+    needs: [preflight, create-release]
+    if: ${{ inputs.create_tag && !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          version: "0.14.0"
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      - name: Find the next version
+        id: next
+        env:
+          RELEASED: ${{ needs.preflight.outputs.version }}
+          OVERRIDE: ${{ inputs.next_version }}
+        run: |
+          if [ -n "$OVERRIDE" ]; then
+            NEXT="$OVERRIDE"
+            echo "The next version comes from next_version: $NEXT"
+          elif echo "$RELEASED" | grep -qE '(a|b|rc)[0-9]+$'; then
+            # After a pre-release (for example 0.5.0rc1), the next version is
+            # the final release of the same X.Y.Z.
+            NEXT="$(echo "$RELEASED" | sed -E 's/(a|b|rc)[0-9]+$//')"
+            echo "$RELEASED is a pre-release. The next version is $NEXT."
+          else
+            # After a final release (for example 0.4.0), open the next minor (0.5.0).
+            MAJOR="$(echo "$RELEASED" | cut -d. -f1)"
+            MINOR="$(echo "$RELEASED" | cut -d. -f2)"
+            NEXT="${MAJOR}.$((MINOR + 1)).0"
+            echo "$RELEASED is released. The next version is $NEXT."
+          fi
+          echo "next=$NEXT" >> "$GITHUB_OUTPUT"
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      # If main no longer has the released version, a person or an earlier run
+      # changed it. Do not change it again.
+      - name: Set the next version and push it to main
+        env:
+          RELEASED: ${{ needs.preflight.outputs.version }}
+          NEXT: ${{ steps.next.outputs.next }}
+        run: |
+          source scripts/common.sh
+          CURRENT=$(get_pyproject_version)
+          if [ "$CURRENT" != "$RELEASED" ]; then
+            echo "::notice::main is at version $CURRENT, not $RELEASED. No version change."
+            exit 0
+          fi
+          ./scripts/sync-version.sh "$NEXT" --commit
+          git push origin HEAD:main

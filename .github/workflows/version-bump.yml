@@ -1,0 +1,54 @@
+name: Version Bump
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The new version (PEP 440), for example 0.2.0 or 0.2.0rc1"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the version format
+        run: |
+          if ! echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+)?$'; then
+            echo "::error::Invalid version: $VERSION"
+            echo "Use X.Y.Z or X.Y.Z{a,b,rc}N."
+            exit 1
+          fi
+          echo "The version format is correct: $VERSION"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          # If you protect main later, use a token that can push to it.
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          version: "0.14.0"
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Set the version and commit it
+        run: ./scripts/sync-version.sh "$VERSION" --commit
+
+      - name: Push to main
+        run: git push origin HEAD:main
