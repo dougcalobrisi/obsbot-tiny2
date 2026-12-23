@@ -1,0 +1,80 @@
+{
+  "name": "obsbot-tiny2",
+  "version": "0.1.0",
+  "description": "Control an OBSBOT Tiny 2 or Tiny 2 Lite camera: aim, zoom, focus, presets and pictures. Unofficial. Not affiliated with OBSBOT.",
+  "author": {
+    "name": "Doug Calobrisi"
+  },
+  "homepage": "https://doug.sh/docs/obsbot-tiny2/",
+  "repository": "https://github.com/dougcalobrisi/obsbot-tiny2",
+  "license": "MIT",
+  "keywords": [
+    "camera",
+    "obsbot",
+    "ptz",
+    "gimbal",
+    "webcam",
+    "mcp"
+  ],
+  "mcpServers": {
+    "obsbot-tiny2": {
+      "command": "uvx",
+      "args": [
+        "--with",
+        "obsbot-tiny2[vision]",
+        "obsbot-tiny2-mcp"
+      ],
+      "env": {
+        "OBSBOT_TINY2_MCP_ACCESS": "${user_config.access}",
+        "OBSBOT_TINY2_MCP_PICTURES": "${user_config.pictures}",
+        "OBSBOT_TINY2_MCP_PICTURE_QUESTION": "${user_config.picture_question}",
+        "OBSBOT_TINY2_MCP_PAN_RANGE": "${user_config.pan_range}",
+        "OBSBOT_TINY2_MCP_TILT_RANGE": "${user_config.tilt_range}",
+        "OBSBOT_TINY2_MCP_DEVICE": "${user_config.device}"
+      }
+    }
+  },
+  "userConfig": {
+    "access": {
+      "type": "string",
+      "title": "Access",
+      "description": "full = move the camera, change the zoom, the focus and the presets (default). presets-only = move only to saved presets, and change no preset. read-only = no moves and no changes. The server enforces this; Claude cannot change it.",
+      "default": "full",
+      "options": [
+        "full",
+        "presets-only",
+        "read-only"
+      ]
+    },
+    "pictures": {
+      "type": "boolean",
+      "title": "Let Claude take pictures",
+      "description": "A picture shows the room where the camera is, and it goes to Claude. Off refuses all pictures.",
+      "default": true
+    },
+    "picture_question": {
+      "type": "boolean",
+      "title": "Ask before a picture",
+      "description": "On: the prompts of the server tell Claude to ask you before it takes a picture. Off: Claude takes pictures without that question. This does not change the tool approvals of Claude Code.",
+      "default": true
+    },
+    "pan_range": {
+      "type": "string",
+      "title": "Pan range",
+      "description": "The pan angles that the server permits, as MIN,MAX in degrees. Positive is to the left of the camera. Example: -60,60.",
+      "default": "-150,150"
+    },
+    "tilt_range": {
+      "type": "string",
+      "title": "Tilt range",
+      "description": "The tilt angles that the server permits, as MIN,MAX in degrees. Positive is up. Example: -20,20.",
+      "default": "-70,90"
+    },
+    "device": {
+      "type": "string",
+      "title": "Camera",
+      "description": "Only with two or more cameras: the device or the port of the camera, from `obsbot-tiny2 list`. Empty uses the one connected camera.",
+      "default": ""
+    }
+  }
+}
