@@ -1,0 +1,158 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  # A manual run does the full test matrix on the branch that you select.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels the older run. Each other run has its
+# own group, thus each commit on main gets a full run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          version: "0.14.0"
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      - name: Install the packages
+        run: uv sync --all-packages --all-extras --locked --python 3.13
+
+      - name: Lint and compile check
+        run: make lint
+
+      # The page is generated on Python 3.13, as with "make docs-cli": the
+      # --help layout of argparse changes between Python versions.
+      - name: CLI reference is up to date
+        run: uv run --no-project --python 3.13 python scripts/gen_cli_docs.py --check
+
+  private-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Private data check
+        run: ./scripts/check-private.sh
+
+  test:
+    needs: [lint]
+    runs-on: ${{ matrix.os }}
+    # A slow package mirror can need more than 10 minutes for ffmpeg.
+    timeout-minutes: 20
+    # A pull request runs only Linux with the oldest and the newest Python.
+    # A push to main, a manual run and a release run the full matrix. In a
+    # release, github.event_name is the event of the Release workflow.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest", "macos-latest"]') }}
+        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.11", "3.14"]' || '["3.11", "3.12", "3.13", "3.14"]') }}
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          version: "0.14.0"
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install the packages with all extras
+        run: uv sync --all-packages --all-extras --locked
+
+      # Without ffmpeg, the tests of the recordings are skipped.
+      - name: Install ffmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Install ffmpeg (macOS)
+        if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install ffmpeg
+
+      # The version is not fixed. Show it, so that a failure after an update is easy to explain.
+      - name: Show the ffmpeg version
+        run: ffmpeg -version
+
+      - name: Run tests
+        timeout-minutes: 10
+        run: uv run --no-sync pytest -v --tb=short
+
+  # The core package has no dependencies. This job installs it alone, without
+  # the vision extra and without the MCP server, and runs its tests.
+  test-core:
+    needs: [lint]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          version: "0.14.0"
+
+      - name: Set up Python
+        run: uv python install 3.11
+
+      - name: Install the core package and pytest only
+        run: |
+          uv venv --python 3.11 "$RUNNER_TEMP/core-venv"
+          uv pip install --python "$RUNNER_TEMP/core-venv" . pytest
+
+      - name: numpy and OpenCV are not installed
+        run: |
+          "$RUNNER_TEMP/core-venv/bin/python" -c '
+          import importlib.util, sys
+          installed = [name for name in ("numpy", "cv2") if importlib.util.find_spec(name)]
+          sys.exit(f"installed: {installed}" if installed else 0)
+          '
+
+      - name: Run the core tests
+        run: |
+          "$RUNNER_TEMP/core-venv/bin/python" -m pytest tests -v --tb=short
+
+  build:
+    needs: [lint]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          version: "0.14.0"
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      - name: Build both packages
+        run: ./scripts/build-python.sh
+
+      - name: Validate both packages
+        run: uv run --no-project --with twine -- twine check dist/*/*
