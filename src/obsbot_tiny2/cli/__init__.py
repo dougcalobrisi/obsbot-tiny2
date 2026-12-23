@@ -17,6 +17,7 @@ from obsbot_tiny2.errors import ObsbotError
 
 COMMAND_MODULES = (
     "obsbot_tiny2.cli.control",
+    "obsbot_tiny2.cli.vision",
 )
 
 
