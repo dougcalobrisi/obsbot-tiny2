@@ -1,0 +1,38 @@
+version: 2
+updates:
+  # Updates the commit SHA pins of the actions, and the version comments after
+  # them. Change the Hugo and uv versions in the workflows by hand.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # One pull request for each week for this ecosystem, not one for each update.
+    groups:
+      all:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore"
+
+  # The Python dependencies in pyproject.toml and uv.lock.
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # One pull request for each week for this ecosystem, not one for each update.
+    groups:
+      all:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore"
+
+  # The docs theme modules (doug-sh-docs and hugo-book) in docs/go.mod.
+  - package-ecosystem: "gomod"
+    directory: "/docs"
+    schedule:
+      interval: "weekly"
+    # One pull request for each week for this ecosystem, not one for each update.
+    groups:
+      all:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore"
