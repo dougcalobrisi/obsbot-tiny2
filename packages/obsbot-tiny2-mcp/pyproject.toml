@@ -1,0 +1,50 @@
+[project]
+name = "obsbot-tiny2-mcp"
+version = "0.1.0"
+description = "MCP server for the OBSBOT Tiny 2 and Tiny 2 Lite cameras: an AI assistant can aim the camera, zoom, use presets and take pictures."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Doug Calobrisi", email = "doug@calobrisi.com" }]
+keywords = ["obsbot", "tiny 2", "mcp", "model context protocol", "ptz", "camera", "webcam", "gimbal", "claude", "ai assistant"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Video :: Capture",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = ["obsbot-tiny2==0.1.0", "mcp>=2,<3", "anyio>=4.5"]
+
+[project.urls]
+Homepage = "https://github.com/dougcalobrisi/obsbot-tiny2"
+Repository = "https://github.com/dougcalobrisi/obsbot-tiny2"
+Documentation = "https://doug.sh/docs/obsbot-tiny2/servers/mcp/"
+Issues = "https://github.com/dougcalobrisi/obsbot-tiny2/issues"
+Changelog = "https://github.com/dougcalobrisi/obsbot-tiny2/blob/main/CHANGELOG.md"
+
+[project.scripts]
+obsbot-tiny2-mcp = "obsbot_tiny2_mcp.server:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+obsbot_tiny2_mcp = ["py.typed"]
+
+[tool.uv.sources]
+obsbot-tiny2 = { workspace = true }
