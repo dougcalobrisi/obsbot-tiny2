@@ -1,0 +1,77 @@
+[project]
+name = "obsbot-tiny2"
+version = "0.1.0"
+description = "Control OBSBOT Tiny 2 and Tiny 2 Lite cameras on Linux and macOS: Python library, command, REST server. Pan, tilt, zoom, focus, presets and pictures."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Doug Calobrisi", email = "doug@calobrisi.com" }]
+keywords = ["obsbot", "tiny 2", "tiny 2 lite", "ptz", "pan-tilt-zoom", "camera", "uvc", "v4l2", "gimbal", "webcam", "calibration", "rest", "mcp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Video :: Capture",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Hardware :: Universal Serial Bus (USB)",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+# Capture and calibration.
+vision = ["numpy>=1.26", "opencv-python-headless>=4.9"]
+
+[project.urls]
+Homepage = "https://github.com/dougcalobrisi/obsbot-tiny2"
+Repository = "https://github.com/dougcalobrisi/obsbot-tiny2"
+Documentation = "https://doug.sh/docs/obsbot-tiny2/"
+Issues = "https://github.com/dougcalobrisi/obsbot-tiny2/issues"
+Changelog = "https://github.com/dougcalobrisi/obsbot-tiny2/blob/main/CHANGELOG.md"
+
+[project.scripts]
+obsbot-tiny2 = "obsbot_tiny2.cli:main"
+
+# Tools for development. They are not part of the published package.
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+build = ["build>=1.2", "twine>=5.0"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+obsbot_tiny2 = ["py.typed"]
+
+[tool.uv]
+# `uv sync` and `uv run` install these groups.
+default-groups = ["dev", "build"]
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "packages/obsbot-tiny2-mcp/tests"]
+markers = ["vision: tests that need numpy and OpenCV (the vision extra)"]
+# If a test does not end, show where each thread is.
+faulthandler_timeout = 120
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

@@ -1,0 +1,30 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.DS_Store
+.claude/
+.codegraph/
+
+# Pictures, videos and calibration results are private to each user.
+*.png
+*.jpg
+*.jpeg
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.poses.jsonl
+!docs/**/*.png
+!docs/**/*.jpg
+
+# Hugo docs site build output (docs/).
+docs/public/
+docs/resources/
+docs/.hugo_build.lock
