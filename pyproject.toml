@@ -1,6 +1,6 @@
 [project]
 name = "obsbot-tiny2"
-version = "0.1.1"
+version = "0.2.0"
 description = "Control OBSBOT Tiny 2 and Tiny 2 Lite cameras on Linux and macOS: Python library, command, REST server. Pan, tilt, zoom, focus, presets and pictures."
 readme = "README.md"
 requires-python = ">=3.11"
