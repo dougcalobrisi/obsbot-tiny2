@@ -10,7 +10,7 @@ from obsbot_tiny2.errors import (
 )
 from obsbot_tiny2.transports.base import CameraInfo, Control, Transport
 
-__version__ = "0.2.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "Camera",
