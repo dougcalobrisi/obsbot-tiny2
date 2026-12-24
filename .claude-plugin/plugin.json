@@ -1,6 +1,6 @@
 {
   "name": "obsbot-tiny2",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Control an OBSBOT Tiny 2 or Tiny 2 Lite camera: aim, zoom, focus, presets and pictures. Unofficial. Not affiliated with OBSBOT.",
   "author": {
     "name": "Doug Calobrisi"

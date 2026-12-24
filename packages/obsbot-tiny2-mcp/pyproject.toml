@@ -1,6 +1,6 @@
 [project]
 name = "obsbot-tiny2-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "MCP server for the OBSBOT Tiny 2 and Tiny 2 Lite cameras: an AI assistant can aim the camera, zoom, use presets and take pictures."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -24,7 +24,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Typing :: Typed",
 ]
-dependencies = ["obsbot-tiny2==0.1.0", "mcp>=2,<3", "anyio>=4.5"]
+dependencies = ["obsbot-tiny2==0.2.0", "mcp>=2,<3", "anyio>=4.5"]
 
 [project.urls]
 Homepage = "https://github.com/dougcalobrisi/obsbot-tiny2"

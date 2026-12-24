@@ -3,7 +3,7 @@
   "name": "io.github.dougcalobrisi/obsbot-tiny2",
   "title": "OBSBOT Tiny 2",
   "description": "Control an OBSBOT Tiny 2 or Tiny 2 Lite camera: aim, zoom, focus, presets and pictures.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "websiteUrl": "https://doug.sh/docs/obsbot-tiny2/",
   "repository": {
     "url": "https://github.com/dougcalobrisi/obsbot-tiny2",
@@ -14,7 +14,7 @@
     {
       "registryType": "pypi",
       "identifier": "obsbot-tiny2-mcp",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "transport": {
         "type": "stdio"
       }
