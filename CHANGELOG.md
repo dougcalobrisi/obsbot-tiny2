@@ -6,6 +6,10 @@ This file records all notable changes to this project. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-24
+
+This release changes the Claude Code plugin. The library and the MCP server have no changes.
+
 ### Changed
 
 - The Claude Code plugin is now in the folder `plugin/`, with an icon and its own README.
@@ -104,5 +108,6 @@ These results are from tests with a Tiny 2 Lite:
 - Two programs that send requests to one camera at the same time can make one request fail. Use one
   controlling program.
 
-[Unreleased]: https://github.com/dougcalobrisi/obsbot-tiny2/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/dougcalobrisi/obsbot-tiny2/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/dougcalobrisi/obsbot-tiny2/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/dougcalobrisi/obsbot-tiny2/releases/tag/v0.1.0
