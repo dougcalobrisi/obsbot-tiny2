@@ -1,7 +1,7 @@
 # obsbot-tiny2
 
-[![PyPI](https://img.shields.io/pypi/v/obsbot-tiny2.svg)](https://pypi.org/project/obsbot-tiny2/)
-[![Python](https://img.shields.io/pypi/pyversions/obsbot-tiny2.svg)](https://pypi.org/project/obsbot-tiny2/)
+[![PyPI](https://img.shields.io/pypi/v/obsbot-tiny2)](https://pypi.org/project/obsbot-tiny2/)
+[![Python](https://img.shields.io/pypi/pyversions/obsbot-tiny2)](https://pypi.org/project/obsbot-tiny2/)
 [![CI](https://github.com/dougcalobrisi/obsbot-tiny2/actions/workflows/ci.yml/badge.svg)](https://github.com/dougcalobrisi/obsbot-tiny2/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-obsbot--tiny2-blue)](https://doug.sh/docs/obsbot-tiny2/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/dougcalobrisi/obsbot-tiny2/blob/main/LICENSE)

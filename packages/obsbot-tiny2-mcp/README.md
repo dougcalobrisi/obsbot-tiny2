@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.dougcalobrisi/obsbot-tiny2 -->
 
-[![PyPI](https://img.shields.io/pypi/v/obsbot-tiny2-mcp.svg)](https://pypi.org/project/obsbot-tiny2-mcp/)
+[![PyPI](https://img.shields.io/pypi/v/obsbot-tiny2-mcp)](https://pypi.org/project/obsbot-tiny2-mcp/)
 
 An MCP server for the OBSBOT Tiny 2 and Tiny 2 Lite cameras, on Linux and macOS. With it, an AI
 assistant can aim the camera, set the zoom and the focus, use presets and take pictures.
