@@ -1,3 +1,5 @@
+# Builds the documentation site and examines its links. A run from main also deploys the site to
+# GitHub Pages, if the repository variable DOCS_DEPLOY is true. See RELEASING.md.
 name: Docs
 
 on:
