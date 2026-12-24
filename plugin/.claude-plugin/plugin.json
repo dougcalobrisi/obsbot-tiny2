@@ -1,6 +1,6 @@
 {
   "name": "obsbot-tiny2",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "description": "Control an OBSBOT Tiny 2 or Tiny 2 Lite camera: aim, zoom, focus, presets and pictures. Unofficial. Not affiliated with OBSBOT.",
   "author": {
     "name": "Doug Calobrisi"
@@ -8,6 +8,9 @@
   "homepage": "https://doug.sh/docs/obsbot-tiny2/",
   "repository": "https://github.com/dougcalobrisi/obsbot-tiny2",
   "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://doug.sh/docs/obsbot-tiny2/assistants/claude-plugin/",
+  "supportUrl": "https://github.com/dougcalobrisi/obsbot-tiny2/issues",
   "keywords": [
     "camera",
     "obsbot",
@@ -18,11 +21,20 @@
   ],
   "mcpServers": {
     "obsbot-tiny2": {
-      "command": "uvx",
+      "command": "uv",
       "args": [
-        "--with",
-        "obsbot-tiny2[vision]",
-        "obsbot-tiny2-mcp"
+        "run",
+        "--directory",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "--project",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "--frozen",
+        "--isolated",
+        "--no-dev",
+        "--no-build",
+        "--no-config",
+        "--no-python-downloads",
+        "${CLAUDE_PLUGIN_ROOT}/server.py"
       ],
       "env": {
         "OBSBOT_TINY2_MCP_ACCESS": "${user_config.access}",

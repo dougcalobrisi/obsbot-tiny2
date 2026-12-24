@@ -1,0 +1,8 @@
+# The packages that the Claude Code plugin runs. `scripts/update-plugin.sh` changes the versions and `uv.lock`.
+# The plugin directory of Anthropic permits no `[build-system]` table and no `[tool]` table in this file.
+[project]
+name = "obsbot-tiny2-plugin"
+version = "0.1.0"
+description = "The locked packages of the Claude Code plugin for the OBSBOT Tiny 2 cameras."
+requires-python = ">=3.11"
+dependencies = ["obsbot-tiny2-mcp==0.1.0", "obsbot-tiny2[vision]==0.1.0"]

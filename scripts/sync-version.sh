@@ -4,6 +4,7 @@
 #   <version>   The new version (PEP 440: X.Y.Z, X.Y.ZaN, X.Y.ZbN or X.Y.ZrcN).
 #   --commit    Make a git commit with the new version.
 #   --dry-run   Show the changes. Do not change files.
+# The Claude Code plugin has a different version: see update-plugin.sh.
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,7 +18,7 @@ for arg in "$@"; do
         --commit) CREATE_COMMIT=true ;;
         --dry-run) ;;
         --help|-h)
-            sed -n '2,6p' "$0"
+            sed -n '2,7p' "$0"
             exit 0
             ;;
         --*)
@@ -45,7 +46,7 @@ fi
 
 cd "$PROJECT_ROOT"
 
-VERSION_FILES=("$PYPROJECT" "$INIT_PY" "$MCP_PYPROJECT" "$MCP_INIT_PY" "$MCP_SERVER_JSON" "$PLUGIN_JSON")
+VERSION_FILES=("$PYPROJECT" "$INIT_PY" "$MCP_PYPROJECT" "$MCP_INIT_PY" "$MCP_SERVER_JSON")
 for version_file in "${VERSION_FILES[@]}"; do
     if [ ! -f "$version_file" ]; then
         error "A file with a version is missing: $version_file"
@@ -72,8 +73,6 @@ sed_inplace "s/^version = \".*\"/version = \"${NEW_VERSION}\"/" "$PYPROJECT" "$M
 sed_inplace "s/\"obsbot-tiny2==[^\"]*\"/\"obsbot-tiny2==${NEW_VERSION}\"/" "$MCP_PYPROJECT"
 sed_inplace "s/^__version__ = \".*\"/__version__ = \"${NEW_VERSION}\"/" "$INIT_PY" "$MCP_INIT_PY"
 sed_inplace "s/\"version\": \"[^\"]*\"/\"version\": \"${NEW_VERSION}\"/" "$MCP_SERVER_JSON"
-# Only the version of the plugin: the line has an indent of 2 spaces.
-sed_inplace "s/^  \"version\": \"[^\"]*\"/  \"version\": \"${NEW_VERSION}\"/" "$PLUGIN_JSON"
 
 if ! all_versions_are "$NEW_VERSION"; then
     error "The version update failed."

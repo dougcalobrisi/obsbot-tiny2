@@ -75,15 +75,17 @@ Before the first release, do the [one-time setup](#one-time-setup). Make sure th
 
 The workflow then does these steps:
 
-1. It makes sure that all seven version values agree, that `CHANGELOG.md` has a heading for the
+1. It makes sure that all six version values agree, that `CHANGELOG.md` has a heading for the
    version, and that the tag is free. A changelog date that is not today gives a warning.
 2. It runs the CI workflow.
 3. It publishes `obsbot-tiny2`, waits for PyPI, then publishes `obsbot-tiny2-mcp`.
 4. It publishes `server.json` to the MCP Registry.
 5. It makes the tag `vX.Y.Z` and the GitHub release.
 6. It sets the next version on `main`. Use the `next_version` input to select a different one.
+7. It sets the released version in the plugin, updates `plugin/uv.lock`, and pushes this change to `main`. It
+   does not do this step for a pre-release.
 
-Run `git pull` after a release, because the workflow adds a commit to `main`.
+Run `git pull` after a release, because the workflow adds two commits to `main`.
 
 The run with `dry_run` does the full CI, with eight macOS jobs. On a private repository, these jobs
 use paid minutes.
@@ -114,15 +116,48 @@ Do these steps in a new terminal, after the Release workflow ends.
    /plugin install obsbot-tiny2@obsbot-tiny2
    ```
 
-5. Make sure that the GitHub release exists, and that `main` has the next version.
+5. Make sure that the GitHub release exists, that `main` has the next version, and that
+   `plugin/.claude-plugin/plugin.json` has the released version.
 
 ## The plugin and the versions
 
-A user installs the plugin from the `main` branch, but the plugin starts the newest server from PyPI.
-After a release, `main` has the next version, and PyPI has the released version. Thus a change of the
-plugin or of a skill on `main` must operate with the last released server. Do not add a setting to the
-plugin before the server that reads it is on PyPI: the server stops if it gets a variable that it does
-not know.
+The plugin is in the folder `plugin/`. A user installs it from the `main` branch. The plugin does not have
+the version of `main`. It has the version of the last release, and it runs that version of the server from PyPI.
+`plugin/uv.lock` holds the checksums of the files on PyPI, so it can change only after a release.
+
+- A change of the plugin or of a skill on `main` must operate with the last released server.
+- Do not add a setting to the plugin before the server that reads it is on PyPI. The server stops if it gets
+  a variable that it does not know.
+- A user gets a change of the plugin only when its version changes, thus after the next release.
+
+If the last step of the Release workflow fails, do it by hand:
+
+```sh
+git switch main && git pull
+./scripts/update-plugin.sh X.Y.Z --commit
+git push origin main
+```
+
+`make check-plugin` starts the server from the lock file. CI does the same check.
+
+## The plugin directory of Anthropic
+
+The [plugin directory](https://claude.ai/directory) is a list of plugins on claude.ai. No workflow submits
+the plugin. Compare these steps with the
+[checklist](https://claude.com/docs/plugins/pre-submission-checklist) and the
+[instructions](https://claude.com/docs/plugins/submit) first.
+
+1. Examine the plugin: `claude plugin validate plugin --profile directory --strict`. This command does only
+   some of the checks.
+2. Open the [developer portal](https://claude.ai/directory/manage). A paid plan is necessary.
+3. Select **Help and appeals**, then **Request verified**. The checklist lets a plugin run packages from PyPI
+   if the organization has the Verified status. Anthropic decides this, and it needs a proven domain.
+4. Select **Submit new**, then **Plugin bundle**. Give the repository `dougcalobrisi/obsbot-tiny2`, the path
+   `plugin` and the branch `main`. Select **Validate** and correct each finding.
+5. Make sure that the icon is final before you save. The portal can read `plugin/.claude-plugin/icon.png` only
+   one time.
+
+A reviewer examines each version, because the server is a package from PyPI.
 
 ## Remove a bad release
 
@@ -131,7 +166,9 @@ PyPI does not let you replace a file. To remove a bad release:
 1. Yank the version of the two packages on PyPI. Do not yank only one: `obsbot-tiny2-mcp` requires the same
    version of `obsbot-tiny2`.
 2. Mark the GitHub release as a pre-release, or delete it.
-3. Correct the problem. Run the **Version Bump** workflow with the next patch version, for example
+3. Let the plugin run the last good version: `./scripts/update-plugin.sh X.Y.Z --commit`. Push the change to
+   `main`.
+4. Correct the problem. Run the **Version Bump** workflow with the next patch version, for example
    `0.1.1`, and make a new release.
 
 ## The MCP Registry
@@ -195,4 +232,6 @@ If `main` has new commits, set a new version and make a new release.
 - `packages/obsbot-tiny2-mcp/pyproject.toml` (the version and the `obsbot-tiny2==` pin)
 - `packages/obsbot-tiny2-mcp/src/obsbot_tiny2_mcp/__init__.py`
 - `packages/obsbot-tiny2-mcp/server.json` (the server and the package)
-- `.claude-plugin/plugin.json` (the Claude Code plugin)
+
+`./scripts/update-plugin.sh X.Y.Z` sets the version of the Claude Code plugin. The version must be on PyPI. See
+[The plugin and the versions](#the-plugin-and-the-versions).

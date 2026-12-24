@@ -9,10 +9,12 @@ import json
 import queue
 import re
 import signal
+import struct
 import subprocess
 import sys
 import threading
 import time
+import tomllib
 from pathlib import Path
 
 import anyio
@@ -562,19 +564,26 @@ REPOSITORY = PACKAGE_DIRECTORY.parent.parent
 PLUGIN_TOOL_PREFIX = "mcp__plugin_obsbot-tiny2_obsbot-tiny2__"
 
 
-@pytest.mark.skipif(not (REPOSITORY / ".claude-plugin").is_dir(), reason="the plugin is not in the source package")
+PLUGIN = REPOSITORY / "plugin"
+# The plugin directory of Anthropic accepts only these options, in this order.
+PLUGIN_UV_OPTIONS = ["run", "--directory", "${CLAUDE_PLUGIN_ROOT}", "--project", "${CLAUDE_PLUGIN_ROOT}", "--frozen",
+                     "--isolated", "--no-dev", "--no-build", "--no-config", "--no-python-downloads"]
+needs_plugin = pytest.mark.skipif(not PLUGIN.is_dir(), reason="the plugin is not in the source package")
+
+
+@needs_plugin
 def test_the_plugin_files_agree_with_the_server():
-    manifest = json.loads((REPOSITORY / ".claude-plugin" / "plugin.json").read_text())
+    manifest = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text())
     marketplace = json.loads((REPOSITORY / ".claude-plugin" / "marketplace.json").read_text())
     # The server is in the manifest. A file `.mcp.json` in the repository would also be a project server
     # for each person who opens the repository in Claude Code, without the settings of the plugin.
-    assert not (REPOSITORY / ".mcp.json").exists()
+    assert not (REPOSITORY / ".mcp.json").exists() and not (PLUGIN / ".mcp.json").exists()
     configuration = manifest["mcpServers"]
-    assert manifest["version"] == __version__
     assert manifest["name"] == marketplace["name"] == marketplace["plugins"][0]["name"] == "obsbot-tiny2"
+    assert marketplace["plugins"][0]["source"] == "./plugin"
     assert list(configuration) == ["obsbot-tiny2"]
     entry = configuration["obsbot-tiny2"]
-    assert entry["command"] == "uvx" and entry["args"][-1] == "obsbot-tiny2-mcp"
+    assert entry["command"] == "uv" and entry["args"] == [*PLUGIN_UV_OPTIONS, "${CLAUDE_PLUGIN_ROOT}/server.py"]
     # Each setting of the plugin goes to one variable that the server reads, and the defaults give no option.
     settings = manifest["userConfig"]
     assert entry["env"] == {server.ENVIRONMENT_PREFIX + name.upper(): f"${{user_config.{name}}}" for name in settings}
@@ -585,10 +594,40 @@ def test_the_plugin_files_agree_with_the_server():
         server.environment_arguments({server.ENVIRONMENT_PREFIX + "ACCESS": option})
 
 
-@pytest.mark.skipif(not (REPOSITORY / "skills").is_dir(), reason="the skills are not in the source package")
+@needs_plugin
+def test_the_plugin_runs_locked_packages_from_pypi():
+    version = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text())["version"]
+    document = tomllib.loads((PLUGIN / "pyproject.toml").read_text())
+    # The plugin directory of Anthropic refuses other tables. It also examines the sizes and the icon.
+    assert set(document) == {"project"} and "dynamic" not in document["project"]
+    assert document["project"]["version"] == version
+    assert document["project"]["dependencies"] == [f"obsbot-tiny2-mcp=={version}", f"obsbot-tiny2[vision]=={version}"]
+    packages = {package["name"]: package for package in tomllib.loads((PLUGIN / "uv.lock").read_text())["package"]}
+    assert packages.pop("obsbot-tiny2-plugin")["source"] == {"virtual": "."}
+    for name, package in packages.items():
+        assert package["source"] == {"registry": "https://pypi.org/simple"} and package["wheels"], name
+    assert packages["obsbot-tiny2"]["version"] == packages["obsbot-tiny2-mcp"]["version"] == version
+    assert (PLUGIN / "uv.lock").stat().st_size < 256 * 1024
+    icon = (PLUGIN / ".claude-plugin" / "icon.png").read_bytes()
+    assert icon.startswith(b"\x89PNG") and len(icon) < 2_000_000
+    width, height = struct.unpack(">II", icon[16:24])
+    assert width == height and 512 <= width <= 2048
+    assert (PLUGIN / "LICENSE").read_text() == (REPOSITORY / "LICENSE").read_text()
+
+
+@needs_plugin
+def test_the_plugin_command_is_the_same_in_each_place():
+    options = " ".join(f'"{option}"' if "$" in option else option for option in PLUGIN_UV_OPTIONS)
+    assert f'uv {options} "${{CLAUDE_PLUGIN_ROOT}}/cli.py"' in (PLUGIN / "skills/time-lapse/SKILL.md").read_text()
+    script = (REPOSITORY / "scripts" / "check-plugin.sh").read_text().replace("\\\n", " ")
+    assert f'uv {options} "${{CLAUDE_PLUGIN_ROOT}}/$script"'.replace("${CLAUDE_PLUGIN_ROOT}", "$COPY") in " ".join(
+        script.split())
+
+
+@needs_plugin
 def test_each_skill_names_real_tools():
     tools = {tool.name for tool in server.make_tools()}
-    skills = sorted((REPOSITORY / "skills").glob("*/SKILL.md"))
+    skills = sorted((PLUGIN / "skills").glob("*/SKILL.md"))
     assert [skill.parent.name for skill in skills] == ["scan-room", "set-up-camera", "time-lapse", "visit-presets"]
     for skill in skills:
         text = skill.read_text()

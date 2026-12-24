@@ -2,7 +2,7 @@
 # Fail if a tracked file can hold private data. This repository is public.
 # The check fails on:
 #   - a path in the home folder of a user (macOS or Linux);
-#   - a picture outside docs/;
+#   - a picture outside docs/, but not the icon of the plugin;
 #   - a calibration result file (lens.json, floor.json or offset.json).
 # Usage: ./scripts/check-private.sh
 
@@ -30,7 +30,8 @@ fi
 
 tracked_files=$(git ls-files)
 
-pictures=$(echo "$tracked_files" | grep -i -E '\.(png|jpe?g|heic|webp|gif|bmp|tiff?)$' | grep -v '^docs/' || true)
+pictures=$(echo "$tracked_files" | grep -i -E '\.(png|jpe?g|heic|webp|gif|bmp|tiff?)$' |
+    grep -v -E '^docs/|^plugin/\.claude-plugin/icon\.png$' || true)
 if [ -n "$pictures" ]; then
     error "These pictures are outside docs/:"
     echo "$pictures"

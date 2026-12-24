@@ -1,6 +1,6 @@
 # obsbot-tiny2 Makefile
 
-.PHONY: all setup lint test test-cov docs-cli docs-serve docs-build clean build build-python publish publish-python publish-test publish-dry-run sync-version help
+.PHONY: all setup lint test test-cov docs-cli docs-serve docs-build clean build build-python check-plugin update-plugin publish publish-python publish-test publish-dry-run sync-version help
 
 all: help
 
@@ -11,7 +11,7 @@ setup:
 # Lint and compile-check the Python sources
 lint:
 	uv run ruff check .
-	uv run python -m compileall -q src packages/obsbot-tiny2-mcp/src scripts tests
+	uv run python -m compileall -q src packages/obsbot-tiny2-mcp/src plugin scripts tests
 
 # Run pytest
 test:
@@ -67,6 +67,15 @@ sync-version:
 	@test -n "$(VERSION)" || (echo "Usage: make sync-version VERSION=x.y.z" && exit 1)
 	./scripts/sync-version.sh $(VERSION)
 
+# Start the server of the Claude Code plugin from its lock file
+check-plugin:
+	./scripts/check-plugin.sh
+
+# Set the released version that the plugin runs. Usage: make update-plugin VERSION=0.1.0
+update-plugin:
+	@test -n "$(VERSION)" || (echo "Usage: make update-plugin VERSION=x.y.z" && exit 1)
+	./scripts/update-plugin.sh $(VERSION)
+
 help:
 	@echo "obsbot-tiny2 Makefile"
 	@echo ""
@@ -90,3 +99,5 @@ help:
 	@echo ""
 	@echo "Version:"
 	@echo "  sync-version VERSION=x.y.z   Set the version of both packages"
+	@echo "  check-plugin                 Start the server of the plugin from its lock file"
+	@echo "  update-plugin VERSION=x.y.z  Set the released version that the plugin runs"

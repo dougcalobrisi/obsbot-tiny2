@@ -27,12 +27,12 @@ plugin, and let Claude set up the camera. In short:
 ```
 
 - To use a local clone in place of GitHub, give its path: `/plugin marketplace add /path/to/obsbot-tiny2`.
+- The plugin needs `uv` and Python 3.11 or later. It does not install Python itself. If Python is missing, run
+  `uv python install 3.13`.
 - The first start gets the packages from PyPI, which can take a minute. If `/mcp` does not show the server
-  `obsbot-tiny2` as connected, run this command in a terminal one time, and try again:
-
-  ```sh
-  uvx --with "obsbot-tiny2[vision]" obsbot-tiny2-mcp --version
-  ```
+  `obsbot-tiny2` as connected, wait one minute and connect it again.
+- The plugin runs the last released version of the server. A lock file in the plugin sets the version and the
+  checksum of each package.
 
 Then use the camera with plain sentences. [Things to ask](examples.md) has examples.
 
@@ -123,7 +123,7 @@ The skills `scan-room` and `visit-presets` obey these rules:
 - If the server refuses a tool, it tells you which setting refuses it.
 
 The time-lapse skill runs commands in a shell. It needs ffmpeg, also on Linux. If the `obsbot-tiny2`
-command is not installed, the skill runs it with `uvx`. The pictures of a time-lapse go to files and not
+command is not installed, the skill runs the command of the plugin. The pictures of a time-lapse go to files and not
 to Claude.
 
 The server also has three [prompts](../servers/mcp.md#prompts). In the plugin, they are these commands:
@@ -137,16 +137,16 @@ The server also has three [prompts](../servers/mcp.md#prompts). In the plugin, t
 ## Without the plugin
 
 The plugin is only for Claude Code. For Claude Code without the plugin, and for other assistants, see
-[MCP clients](mcp-clients.md). The skills are in the folder `skills/` of the repository. Each one is a
+[MCP clients](mcp-clients.md). The skills are in the folder `plugin/skills/` of the repository. Each one is a
 Markdown file that you can read or copy.
 
 ## Update
 
-`uvx` keeps the packages of the server. To get a new version of the server, run this command in a
-terminal. Then type `/mcp` and connect the server again.
+Each release of the server also gives a new version of the plugin. To get it, run this command in a
+terminal. Then start Claude Code again.
 
 ```sh
-uvx --refresh --with "obsbot-tiny2[vision]" obsbot-tiny2-mcp --version
+claude plugin update obsbot-tiny2@obsbot-tiny2
 ```
 
 ## Remove the plugin
@@ -163,7 +163,7 @@ same files.
 
 | What you see | What to do |
 |---|---|
-| `/mcp` shows the server as failed | Run the `uvx` command of [Install the plugin](#install-the-plugin) in a terminal and read its error. A setting that is not valid also stops the server. |
+| `/mcp` shows the server as failed | Make sure that `uv` and Python 3.11 or later are installed: `uv python find 3.11+` shows the path of Python. A setting that is not valid also stops the server. |
 | An error tells you to see the log of the server | The log is the error output of the server. Claude Code keeps it, and `/mcp` shows the state of the server. |
 | `no OBSBOT camera is connected` | Connect the camera with a USB data cable. The next tool call opens it. |
 | `the camera sends no video; see the log of the server` | On macOS, give the Camera permission to the program that starts Claude Code, and start it again. |

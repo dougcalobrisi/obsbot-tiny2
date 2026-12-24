@@ -23,6 +23,7 @@ htmlcov/
 *.poses.jsonl
 !docs/**/*.png
 !docs/**/*.jpg
+!plugin/.claude-plugin/icon.png
 
 # Hugo docs site build output (docs/).
 docs/public/

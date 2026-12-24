@@ -324,7 +324,7 @@ jobs:
             [obsbot-tiny2 ${{ needs.preflight.outputs.version }}](https://pypi.org/project/obsbot-tiny2/${{ needs.preflight.outputs.version }}/),
             [obsbot-tiny2-mcp ${{ needs.preflight.outputs.version }}](https://pypi.org/project/obsbot-tiny2-mcp/${{ needs.preflight.outputs.version }}/)
 
-  # Start the next development cycle on main.
+  # Start the next development cycle on main, and let the plugin run the released version.
   bump-next:
     needs: [preflight, create-release]
     if: ${{ inputs.create_tag && !inputs.dry_run }}
@@ -369,6 +369,17 @@ jobs:
           fi
           echo "next=$NEXT" >> "$GITHUB_OUTPUT"
 
+      - name: Find whether the release is a pre-release
+        id: released
+        env:
+          RELEASED: ${{ needs.preflight.outputs.version }}
+        run: |
+          if echo "$RELEASED" | grep -qE '(a|b|rc)[0-9]+$'; then
+            echo "final=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "final=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Configure git
         run: |
           git config user.name "github-actions[bot]"
@@ -388,4 +399,22 @@ jobs:
             exit 0
           fi
           ./scripts/sync-version.sh "$NEXT" --commit
+          git push origin HEAD:main
+
+      # The plugin runs only a released version. Its lock file needs the files on PyPI. An installation
+      # of the plugin from main thus always operates. The plugin does not get a pre-release.
+      - name: Wait for the two packages on PyPI
+        if: ${{ steps.released.outputs.final == 'true' }}
+        env:
+          RELEASED: ${{ needs.preflight.outputs.version }}
+        run: |
+          ./scripts/wait-for-pypi.sh obsbot-tiny2 "$RELEASED"
+          ./scripts/wait-for-pypi.sh obsbot-tiny2-mcp "$RELEASED"
+
+      - name: Set the released version in the plugin and push it to main
+        if: ${{ steps.released.outputs.final == 'true' }}
+        env:
+          RELEASED: ${{ needs.preflight.outputs.version }}
+        run: |
+          ./scripts/update-plugin.sh "$RELEASED" --commit
           git push origin HEAD:main

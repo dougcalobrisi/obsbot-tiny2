@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "obsbot-tiny2",
-      "source": "./",
+      "source": "./plugin",
       "description": "Control an OBSBOT Tiny 2 or Tiny 2 Lite camera: aim, zoom, focus, presets and pictures. Unofficial. Not affiliated with OBSBOT."
     }
   ]

@@ -11,8 +11,14 @@ Take a number of pictures with a fixed interval, and make a video from them. Thi
 
 ## What it needs
 
-- The `obsbot-tiny2` command with the `vision` extra. If the command is not installed, use
-  `uvx --from "obsbot-tiny2[vision]" obsbot-tiny2` in its place.
+- The `obsbot-tiny2` command with the `vision` extra. If the command is not installed, use this command of
+  the plugin in place of `obsbot-tiny2`. It runs in the folder of the plugin, thus give the full path of
+  each file and folder:
+
+  ```sh
+  uv run --directory "${CLAUDE_PLUGIN_ROOT}" --project "${CLAUDE_PLUGIN_ROOT}" --frozen --isolated --no-dev --no-build --no-config --no-python-downloads "${CLAUDE_PLUGIN_ROOT}/cli.py"
+  ```
+
 - ffmpeg 5.1 or later.
 
 ## Rules

@@ -14,8 +14,9 @@ pictures. You do not install the Python package for this: the plugin gets it.
 ## 1. Prepare the computer
 
 1. Install [uv](https://docs.astral.sh/uv/) and [Claude Code](https://code.claude.com/docs/en/overview).
-2. On macOS, install ffmpeg for pictures: `brew install ffmpeg`.
-3. Connect the camera with a USB data cable. On Linux, give your user access to the camera: see
+2. Make sure that Python 3.11 or later is installed. This command installs it: `uv python install 3.13`.
+3. On macOS, install ffmpeg for pictures: `brew install ffmpeg`.
+4. Connect the camera with a USB data cable. On Linux, give your user access to the camera: see
    [Installation](installation.md#linux-give-your-user-access-to-the-camera).
 
 ## 2. Install the plugin

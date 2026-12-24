@@ -16,7 +16,11 @@ INIT_PY="$PROJECT_ROOT/src/obsbot_tiny2/__init__.py"
 MCP_PYPROJECT="$PROJECT_ROOT/packages/obsbot-tiny2-mcp/pyproject.toml"
 MCP_INIT_PY="$PROJECT_ROOT/packages/obsbot-tiny2-mcp/src/obsbot_tiny2_mcp/__init__.py"
 MCP_SERVER_JSON="$PROJECT_ROOT/packages/obsbot-tiny2-mcp/server.json"
-PLUGIN_JSON="$PROJECT_ROOT/.claude-plugin/plugin.json"
+
+# The files of the Claude Code plugin. They hold the version that the plugin runs: the last release.
+PLUGIN_JSON="$PROJECT_ROOT/plugin/.claude-plugin/plugin.json"
+PLUGIN_PYPROJECT="$PROJECT_ROOT/plugin/pyproject.toml"
+PLUGIN_LOCK="$PROJECT_ROOT/plugin/uv.lock"
 
 case "$(uname -s)" in
     Darwin*) PLATFORM="macos" ;;
@@ -80,12 +84,27 @@ get_plugin_json_version() {
     sed -n 's/^[[:space:]]\{1,4\}"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$PLUGIN_JSON" | head -1 | xargs
 }
 
+# Print the version of one package in plugin/uv.lock. Usage: get_plugin_lock_version <package>
+get_plugin_lock_version() {
+    grep -A1 "^name = \"$1\"$" "$PLUGIN_LOCK" | sed -n 's/^version = "\([^"]*\)"$/\1/p'
+}
+
+# Return 0 if the plugin and its lock file have the version $1.
+plugin_versions_are() {
+    local expected="$1"
+    [ -n "$expected" ] &&
+        [ "$(get_plugin_json_version)" = "$expected" ] &&
+        [ "$(get_toml_version "$PLUGIN_PYPROJECT")" = "$expected" ] &&
+        [ "$(get_plugin_lock_version obsbot-tiny2)" = "$expected" ] &&
+        [ "$(get_plugin_lock_version obsbot-tiny2-mcp)" = "$expected" ]
+}
+
 # Print the version of the project.
 get_pyproject_version() {
     get_toml_version "$PYPROJECT"
 }
 
-# Print the seven version values, one on each line.
+# Print the six version values, one on each line.
 list_versions() {
     echo "pyproject.toml                          $(get_toml_version "$PYPROJECT")"
     echo "src/obsbot_tiny2/__init__.py            $(get_module_version "$INIT_PY")"
@@ -93,10 +112,9 @@ list_versions() {
     echo "obsbot_tiny2_mcp/__init__.py            $(get_module_version "$MCP_INIT_PY")"
     echo "obsbot-tiny2== pin of the MCP server    $(get_mcp_pin_version)"
     echo "packages/obsbot-tiny2-mcp/server.json   $(get_server_json_version)"
-    echo ".claude-plugin/plugin.json              $(get_plugin_json_version)"
 }
 
-# Return 0 if all seven version values are equal to $1.
+# Return 0 if all six version values are equal to $1.
 all_versions_are() {
     local expected="$1"
     [ -n "$expected" ] &&
@@ -105,8 +123,7 @@ all_versions_are() {
         [ "$(get_toml_version "$MCP_PYPROJECT")" = "$expected" ] &&
         [ "$(get_module_version "$MCP_INIT_PY")" = "$expected" ] &&
         [ "$(get_mcp_pin_version)" = "$expected" ] &&
-        [ "$(get_server_json_version)" = "$expected" ] &&
-        [ "$(get_plugin_json_version)" = "$expected" ]
+        [ "$(get_server_json_version)" = "$expected" ]
 }
 
 # Examine the built files of one package in dist/<package>/.
