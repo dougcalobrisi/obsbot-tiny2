@@ -79,8 +79,9 @@ The workflow then does these steps:
    version, and that the tag is free. A changelog date that is not today gives a warning.
 2. It runs the CI workflow.
 3. It publishes `obsbot-tiny2`, waits for PyPI, then publishes `obsbot-tiny2-mcp`.
-4. It makes the tag `vX.Y.Z` and the GitHub release.
-5. It sets the next version on `main`. Use the `next_version` input to select a different one.
+4. It publishes `server.json` to the MCP Registry.
+5. It makes the tag `vX.Y.Z` and the GitHub release.
+6. It sets the next version on `main`. Use the `next_version` input to select a different one.
 
 Run `git pull` after a release, because the workflow adds a commit to `main`.
 
@@ -133,18 +134,29 @@ PyPI does not let you replace a file. To remove a bad release:
 3. Correct the problem. Run the **Version Bump** workflow with the next patch version, for example
    `0.1.1`, and make a new release.
 
-## Publish to the MCP Registry
-
-Do these steps after each release, when the two packages are on PyPI. No workflow does them.
+## The MCP Registry
 
 The [MCP Registry](https://github.com/modelcontextprotocol/registry) holds only the data in
-`packages/obsbot-tiny2-mcp/server.json`. The registry is a preview, so compare these steps with its
-[publishing guide](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/quickstart.mdx)
-first.
+`packages/obsbot-tiny2-mcp/server.json`. The Release workflow publishes this file in the job
+`publish-registry`, after `obsbot-tiny2-mcp` is on PyPI. The job logs in with the identity of the
+workflow, so it needs no secret. A failure of this job does not stop the release: the job shows a
+warning, and you can do the steps below by hand.
 
 The registry examines the README of the package on PyPI for the line `mcp-name:`. The name in that
 line must be the same as `name` in `server.json`. The name starts with `io.github.dougcalobrisi/`, so
-you must log in as the GitHub user `dougcalobrisi`.
+only this repository or the GitHub user `dougcalobrisi` can publish it.
+
+The version of the `mcp-publisher` tool is in `MCP_PUBLISHER_VERSION` in `release.yml`. Dependabot
+does not change it. The registry is a preview: if the job fails with `invalid audience`, the tool is
+too old.
+
+To see the entry:
+
+```sh
+curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.dougcalobrisi/obsbot-tiny2"
+```
+
+To publish by hand:
 
 1. Install the publisher tool, for example with `brew install mcp-publisher`.
 2. Get the tag of the release. The `main` branch already has the next version.
@@ -157,9 +169,8 @@ you must log in as the GitHub user `dougcalobrisi`.
 3. Log in, then publish:
 
    ```sh
-   cd packages/obsbot-tiny2-mcp
    mcp-publisher login github
-   mcp-publisher publish
+   mcp-publisher publish --skip-existing packages/obsbot-tiny2-mcp/server.json
    ```
 
 4. Go back to `main`: `git switch main`.
