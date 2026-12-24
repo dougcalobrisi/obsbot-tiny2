@@ -59,6 +59,21 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      # The PyPI pages and the GitHub release link to the changelog.
+      - name: Check the changelog
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          HEADING=$(grep -m1 -F "## [$VERSION] - " CHANGELOG.md || true)
+          if [ -z "$HEADING" ]; then
+            echo "::error::CHANGELOG.md has no heading '## [$VERSION] - YYYY-MM-DD'."
+            exit 1
+          fi
+          TODAY=$(date -u +%Y-%m-%d)
+          if [ "${HEADING##* }" != "$TODAY" ]; then
+            echo "::warning::The changelog date is ${HEADING##* }, and today is $TODAY (UTC)."
+          fi
+
       # A bad value must stop the run here, not after the packages are published.
       - name: Check next_version
         if: ${{ inputs.next_version != '' }}

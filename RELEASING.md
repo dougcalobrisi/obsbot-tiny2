@@ -75,7 +75,8 @@ Before the first release, do the [one-time setup](#one-time-setup). Make sure th
 
 The workflow then does these steps:
 
-1. It makes sure that all seven version values agree and that the tag is free.
+1. It makes sure that all seven version values agree, that `CHANGELOG.md` has a heading for the
+   version, and that the tag is free. A changelog date that is not today gives a warning.
 2. It runs the CI workflow.
 3. It publishes `obsbot-tiny2`, waits for PyPI, then publishes `obsbot-tiny2-mcp`.
 4. It makes the tag `vX.Y.Z` and the GitHub release.
