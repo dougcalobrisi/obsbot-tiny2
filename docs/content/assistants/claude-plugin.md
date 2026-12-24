@@ -27,7 +27,8 @@ plugin, and let Claude set up the camera. In short:
 ```
 
 - To use a local clone in place of GitHub, give its path: `/plugin marketplace add /path/to/obsbot-tiny2`.
-- The plugin needs `uv` and Python 3.11 or later. It does not install Python itself. If Python is missing, run
+- On macOS, the plugin needs version 13 or later on Apple silicon, and version 14 or later on an Intel processor.
+- The plugin needs `uv` and Python 3.12 or later. It does not install Python itself. If Python is missing, run
   `uv python install 3.13`.
 - The first start gets the packages from PyPI, which can take a minute. If `/mcp` does not show the server
   `obsbot-tiny2` as connected, wait one minute and connect it again.
@@ -163,7 +164,7 @@ same files.
 
 | What you see | What to do |
 |---|---|
-| `/mcp` shows the server as failed | Make sure that `uv` and Python 3.11 or later are installed: `uv python find 3.11+` shows the path of Python. A setting that is not valid also stops the server. |
+| `/mcp` shows the server as failed | Make sure that `uv` and Python 3.12 or later are installed: `uv python find ">=3.12"` shows the path of Python. A setting that is not valid also stops the server. |
 | An error tells you to see the log of the server | The log is the error output of the server. Claude Code keeps it, and `/mcp` shows the state of the server. |
 | `no OBSBOT camera is connected` | Connect the camera with a USB data cable. The next tool call opens it. |
 | `the camera sends no video; see the log of the server` | On macOS, give the Camera permission to the program that starts Claude Code, and start it again. |

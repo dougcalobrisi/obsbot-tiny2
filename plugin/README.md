@@ -9,7 +9,8 @@ Claude can move a physical camera, and it can see the room through it. Read
 ## What you need
 
 - An OBSBOT Tiny 2 or Tiny 2 Lite, with a USB data cable.
-- [uv](https://docs.astral.sh/uv/), and Python 3.11 or later. `uv python install 3.13` installs Python.
+- Linux, macOS 13 or later on Apple silicon, or macOS 14 or later on an Intel processor.
+- [uv](https://docs.astral.sh/uv/), and Python 3.12 or later. `uv python install 3.13` installs Python.
 - ffmpeg, for pictures on macOS and for the time-lapse skill.
 
 Then install the plugin in Claude Code, and let Claude set up the camera:

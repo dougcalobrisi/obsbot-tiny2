@@ -10,7 +10,7 @@ This file records all notable changes to this project. The format follows
 
 - The Claude Code plugin is now in the folder `plugin/`, with an icon and its own README.
 - The plugin starts the server with `uv run` and a lock file, not with `uvx`. The plugin and the server thus
-  have the same version. The plugin now needs an installed Python 3.11 or later: `uv python install 3.13`
+  have the same version. The plugin now needs an installed Python 3.12 or later: `uv python install 3.13`
   installs one.
 - To get a new version of the server in the plugin, update the plugin:
   `claude plugin update obsbot-tiny2@obsbot-tiny2`.

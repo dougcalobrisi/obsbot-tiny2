@@ -416,5 +416,12 @@ jobs:
         env:
           RELEASED: ${{ needs.preflight.outputs.version }}
         run: |
+          source scripts/common.sh
+          # A person can run an old release again after a newer release. Do not go back to the old version.
+          CURRENT=$(get_plugin_json_version)
+          if [ "$CURRENT" != "$RELEASED" ] && [ "$(printf '%s\n' "$CURRENT" "$RELEASED" | sort -V | tail -1)" = "$CURRENT" ]; then
+            echo "::notice::The plugin runs version $CURRENT, which is newer than $RELEASED. No change."
+            exit 0
+          fi
           ./scripts/update-plugin.sh "$RELEASED" --commit
           git push origin HEAD:main

@@ -601,12 +601,15 @@ def test_the_plugin_runs_locked_packages_from_pypi():
     # The plugin directory of Anthropic refuses other tables. It also examines the sizes and the icon.
     assert set(document) == {"project"} and "dynamic" not in document["project"]
     assert document["project"]["version"] == version
-    assert document["project"]["dependencies"] == [f"obsbot-tiny2-mcp=={version}", f"obsbot-tiny2[vision]=={version}"]
-    packages = {package["name"]: package for package in tomllib.loads((PLUGIN / "uv.lock").read_text())["package"]}
-    assert packages.pop("obsbot-tiny2-plugin")["source"] == {"virtual": "."}
-    for name, package in packages.items():
-        assert package["source"] == {"registry": "https://pypi.org/simple"} and package["wheels"], name
-    assert packages["obsbot-tiny2"]["version"] == packages["obsbot-tiny2-mcp"]["version"] == version
+    pins = [requirement for requirement in document["project"]["dependencies"] if requirement.startswith("obsbot")]
+    assert pins == [f"obsbot-tiny2-mcp=={version}", f"obsbot-tiny2[vision]=={version}"]
+    # A package can have two versions, for different computers.
+    for package in tomllib.loads((PLUGIN / "uv.lock").read_text())["package"]:
+        if package["name"] == "obsbot-tiny2-plugin":
+            assert package["source"] == {"virtual": "."}
+            continue
+        assert package["source"] == {"registry": "https://pypi.org/simple"} and package["wheels"], package["name"]
+        assert package["version"] == version or not package["name"].startswith("obsbot"), package["name"]
     assert (PLUGIN / "uv.lock").stat().st_size < 256 * 1024
     icon = (PLUGIN / ".claude-plugin" / "icon.png").read_bytes()
     assert icon.startswith(b"\x89PNG") and len(icon) < 2_000_000

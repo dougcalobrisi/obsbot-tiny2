@@ -35,6 +35,24 @@ COPY="$(mktemp -d)"
 trap 'rm -rf "$COPY"' EXIT
 cp -R "$PROJECT_ROOT/plugin/." "$COPY"
 
+# Each computer that the plugin supports must have a wheel for each package. uv only calculates the
+# installation here. It installs nothing.
+uv export --project "$COPY" --frozen --no-dev --no-emit-project --no-config --quiet > "$COPY/requirements.txt"
+for target in "x86_64-apple-darwin 14.0" "aarch64-apple-darwin 13.0" \
+    "x86_64-unknown-linux-gnu 14.0" "aarch64-unknown-linux-gnu 14.0"; do
+    platform="${target% *}"
+    for python in 3.12 3.14; do
+        if ! output=$(MACOSX_DEPLOYMENT_TARGET="${target#* }" uv pip install --dry-run --no-config --no-build \
+            --default-index https://pypi.org/simple --python-platform "$platform" --python-version "$python" \
+            --target "$COPY/target" -r "$COPY/requirements.txt" 2>&1); then
+            error "A package of the plugin has no wheel for $platform with Python $python:"
+            echo "$output" >&2
+            exit 1
+        fi
+    done
+done
+success "Each supported platform has all the wheels."
+
 for script in server.py cli.py; do
     # These are the options in plugin.json. A test compares them.
     output=$(uv run --directory "$COPY" --project "$COPY" --frozen --isolated --no-dev --no-build --no-config \
