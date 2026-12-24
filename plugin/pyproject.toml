@@ -2,13 +2,13 @@
 # The plugin directory of Anthropic permits no `[build-system]` table and no `[tool]` table in this file.
 [project]
 name = "obsbot-tiny2-plugin"
-version = "0.1.0"
+version = "0.1.1"
 description = "The locked packages of the Claude Code plugin for the OBSBOT Tiny 2 cameras."
 # The packages permit Python 3.11. Without it, `uv.lock` is much smaller: the directory has a limit of 256 KiB.
 requires-python = ">=3.12"
 dependencies = [
-    "obsbot-tiny2-mcp==0.1.0",
-    "obsbot-tiny2[vision]==0.1.0",
+    "obsbot-tiny2-mcp==0.1.1",
+    "obsbot-tiny2[vision]==0.1.1",
     # The wheels of OpenCV 5.1 need macOS 15.
     "opencv-python-headless<5",
     # From version 49, there is no wheel for a Mac with an Intel processor. The two lines keep the

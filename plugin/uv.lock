@@ -1,19 +1,19 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
     "python_full_version == '3.14.*' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
     "python_full_version < '3.14' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
-    "(python_full_version >= '3.15' and platform_machine != 'x86_64' and platform_python_implementation != 'PyPy') or (python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'darwin')",
-    "(python_full_version == '3.14.*' and platform_machine != 'x86_64' and platform_python_implementation != 'PyPy') or (python_full_version == '3.14.*' and platform_python_implementation != 'PyPy' and sys_platform != 'darwin')",
-    "(python_full_version < '3.14' and platform_machine != 'x86_64' and platform_python_implementation != 'PyPy') or (python_full_version < '3.14' and platform_python_implementation != 'PyPy' and sys_platform != 'darwin')",
+    "python_full_version >= '3.15' and ((platform_machine != 'x86_64' and platform_python_implementation != 'PyPy') or (platform_python_implementation != 'PyPy' and sys_platform != 'darwin'))",
+    "python_full_version == '3.14.*' and ((platform_machine != 'x86_64' and platform_python_implementation != 'PyPy') or (platform_python_implementation != 'PyPy' and sys_platform != 'darwin'))",
+    "python_full_version < '3.14' and ((platform_machine != 'x86_64' and platform_python_implementation != 'PyPy') or (platform_python_implementation != 'PyPy' and sys_platform != 'darwin'))",
     "python_full_version >= '3.15' and platform_python_implementation == 'PyPy' and sys_platform == 'win32'",
-    "(python_full_version >= '3.15' and platform_machine != 'x86_64' and platform_python_implementation == 'PyPy' and sys_platform == 'darwin') or (python_full_version >= '3.15' and platform_python_implementation == 'PyPy' and sys_platform != 'darwin' and sys_platform != 'win32')",
+    "python_full_version >= '3.15' and ((platform_machine != 'x86_64' and platform_python_implementation == 'PyPy' and sys_platform == 'darwin') or (platform_python_implementation == 'PyPy' and sys_platform != 'darwin' and sys_platform != 'win32'))",
     "python_full_version == '3.14.*' and platform_python_implementation == 'PyPy' and sys_platform == 'win32'",
-    "(python_full_version == '3.14.*' and platform_machine != 'x86_64' and platform_python_implementation == 'PyPy' and sys_platform == 'darwin') or (python_full_version == '3.14.*' and platform_python_implementation == 'PyPy' and sys_platform != 'darwin' and sys_platform != 'win32')",
+    "python_full_version == '3.14.*' and ((platform_machine != 'x86_64' and platform_python_implementation == 'PyPy' and sys_platform == 'darwin') or (platform_python_implementation == 'PyPy' and sys_platform != 'darwin' and sys_platform != 'win32'))",
     "python_full_version < '3.14' and platform_python_implementation == 'PyPy' and sys_platform == 'win32'",
-    "(python_full_version < '3.14' and platform_machine != 'x86_64' and platform_python_implementation == 'PyPy' and sys_platform == 'darwin') or (python_full_version < '3.14' and platform_python_implementation == 'PyPy' and sys_platform != 'darwin' and sys_platform != 'win32')",
+    "python_full_version < '3.14' and ((platform_machine != 'x86_64' and platform_python_implementation == 'PyPy' and sys_platform == 'darwin') or (platform_python_implementation == 'PyPy' and sys_platform != 'darwin' and sys_platform != 'win32'))",
 ]
 
 [[package]]
@@ -52,7 +52,7 @@ name = "cffi"
 version = "2.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pycparser", marker = "(implementation_name != 'PyPy' and platform_machine != 'x86_64' and platform_python_implementation != 'PyPy') or (implementation_name != 'PyPy' and platform_machine == 'x86_64' and sys_platform == 'darwin') or (implementation_name != 'PyPy' and platform_python_implementation != 'PyPy' and sys_platform != 'darwin')" },
+    { name = "pycparser", marker = "implementation_name != 'PyPy'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz", hash = "sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be", size = 530807, upload-time = "2026-08-03T21:21:18.939Z" }
 wheels = [
@@ -151,7 +151,7 @@ resolution-markers = [
     "python_full_version < '3.14' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
 ]
 dependencies = [
-    { name = "cffi", marker = "platform_machine == 'x86_64' and platform_python_implementation != 'PyPy' and sys_platform == 'darwin'" },
+    { name = "cffi", marker = "platform_python_implementation != 'PyPy'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/12/45/870e7f4bef50e5f53b9f51d4428aee5290eedf58ba443f16b1ebb7ab8e66/cryptography-48.0.1.tar.gz", hash = "sha256:266f4ee051abb2f725b74ef8072b521ce1feacf685a3364fa6a6b45548db791a", size = 832989, upload-time = "2026-06-09T22:32:31.8Z" }
 wheels = [
@@ -165,18 +165,18 @@ name = "cryptography"
 version = "51.0.1"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "(python_full_version >= '3.15' and platform_machine != 'x86_64' and platform_python_implementation != 'PyPy') or (python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'darwin')",
-    "(python_full_version == '3.14.*' and platform_machine != 'x86_64' and platform_python_implementation != 'PyPy') or (python_full_version == '3.14.*' and platform_python_implementation != 'PyPy' and sys_platform != 'darwin')",
-    "(python_full_version < '3.14' and platform_machine != 'x86_64' and platform_python_implementation != 'PyPy') or (python_full_version < '3.14' and platform_python_implementation != 'PyPy' and sys_platform != 'darwin')",
+    "python_full_version >= '3.15' and ((platform_machine != 'x86_64' and platform_python_implementation != 'PyPy') or (platform_python_implementation != 'PyPy' and sys_platform != 'darwin'))",
+    "python_full_version == '3.14.*' and ((platform_machine != 'x86_64' and platform_python_implementation != 'PyPy') or (platform_python_implementation != 'PyPy' and sys_platform != 'darwin'))",
+    "python_full_version < '3.14' and ((platform_machine != 'x86_64' and platform_python_implementation != 'PyPy') or (platform_python_implementation != 'PyPy' and sys_platform != 'darwin'))",
     "python_full_version >= '3.15' and platform_python_implementation == 'PyPy' and sys_platform == 'win32'",
-    "(python_full_version >= '3.15' and platform_machine != 'x86_64' and platform_python_implementation == 'PyPy' and sys_platform == 'darwin') or (python_full_version >= '3.15' and platform_python_implementation == 'PyPy' and sys_platform != 'darwin' and sys_platform != 'win32')",
+    "python_full_version >= '3.15' and ((platform_machine != 'x86_64' and platform_python_implementation == 'PyPy' and sys_platform == 'darwin') or (platform_python_implementation == 'PyPy' and sys_platform != 'darwin' and sys_platform != 'win32'))",
     "python_full_version == '3.14.*' and platform_python_implementation == 'PyPy' and sys_platform == 'win32'",
-    "(python_full_version == '3.14.*' and platform_machine != 'x86_64' and platform_python_implementation == 'PyPy' and sys_platform == 'darwin') or (python_full_version == '3.14.*' and platform_python_implementation == 'PyPy' and sys_platform != 'darwin' and sys_platform != 'win32')",
+    "python_full_version == '3.14.*' and ((platform_machine != 'x86_64' and platform_python_implementation == 'PyPy' and sys_platform == 'darwin') or (platform_python_implementation == 'PyPy' and sys_platform != 'darwin' and sys_platform != 'win32'))",
     "python_full_version < '3.14' and platform_python_implementation == 'PyPy' and sys_platform == 'win32'",
-    "(python_full_version < '3.14' and platform_machine != 'x86_64' and platform_python_implementation == 'PyPy' and sys_platform == 'darwin') or (python_full_version < '3.14' and platform_python_implementation == 'PyPy' and sys_platform != 'darwin' and sys_platform != 'win32')",
+    "python_full_version < '3.14' and ((platform_machine != 'x86_64' and platform_python_implementation == 'PyPy' and sys_platform == 'darwin') or (platform_python_implementation == 'PyPy' and sys_platform != 'darwin' and sys_platform != 'win32'))",
 ]
 dependencies = [
-    { name = "cffi", marker = "(platform_machine != 'x86_64' and platform_python_implementation != 'PyPy') or (platform_python_implementation != 'PyPy' and sys_platform != 'darwin')" },
+    { name = "cffi", marker = "platform_python_implementation != 'PyPy'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz", hash = "sha256:1f763c5bcb70bd3edcf94ba085ea576de3e1f8ca77703b7c06838a67762d7483", size = 909613, upload-time = "2026-12-04T04:10:42.507Z" }
 wheels = [
@@ -440,11 +440,11 @@ wheels = [
 
 [[package]]
 name = "obsbot-tiny2"
-version = "0.1.0"
+version = "0.1.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/1f/43/36f7da01ba5ca31a96cead9ac0172f70c7dd706039a0d6921fdbe33bd659/obsbot_tiny2-0.1.0.tar.gz", hash = "sha256:082d5191771b336dfe7f7c1757f6112f4886721d301b606998093d9cea6a1179", size = 163374, upload-time = "2026-12-24T03:37:11.037Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/20/91/865dd755201fae59f383c99fd2203720d9aae4c28b0612edee4b785c3613/obsbot_tiny2-0.1.1.tar.gz", hash = "sha256:8bc42853b3947a9ebbd39b0e7f20acaaaf129a4f372b772ffec9fb297e73d7de", size = 163361, upload-time = "2026-12-24T23:29:06.429Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ee/59/72a4dfa30722432a5e406a1d2f3b479edec4d5dcf880e02441f8ed0cb787/obsbot_tiny2-0.1.0-py3-none-any.whl", hash = "sha256:0a31b021ebc6b4e9752ab970553e49d18029628b36d3f7aebed792f65079af99", size = 178896, upload-time = "2026-12-24T03:37:09.589Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/e7/ace78ddbff28403ad55f60ffefd6c2959945cc7fa9a79ffe4c98fbe6fd2e/obsbot_tiny2-0.1.1-py3-none-any.whl", hash = "sha256:9d6b08edb7de91ff11b03bcc0ea360ef9951d9808e09f9c626b13e2fee9f339b", size = 178895, upload-time = "2026-12-24T23:29:05.018Z" },
 ]
 
 [package.optional-dependencies]
@@ -455,21 +455,21 @@ vision = [
 
 [[package]]
 name = "obsbot-tiny2-mcp"
-version = "0.1.0"
+version = "0.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
     { name = "mcp" },
     { name = "obsbot-tiny2" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fa/e3/db927d7b4701301e8d1938624ab2df9ac762ff7112cd2fed16fabadcbb26/obsbot_tiny2_mcp-0.1.0.tar.gz", hash = "sha256:025b9b8ce963a64534734cefe5f705a7b3fd507f700995cc42fad24472ec9255", size = 17576, upload-time = "2026-12-24T03:37:48.66Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cc/85/769d2ecac4d44d7b0cff19735712d8ff1a0846d62ea6b22d6d65e113f298/obsbot_tiny2_mcp-0.1.1.tar.gz", hash = "sha256:3cb9373a94911c85bd906f4cf03a261314705ee6781b27d0b6c9e881086d9e92", size = 17559, upload-time = "2026-12-24T23:29:41.925Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/43/55/630ee8006f2406feae07270cdc589383cb3654da0019289470599bdbc148/obsbot_tiny2_mcp-0.1.0-py3-none-any.whl", hash = "sha256:7f7bc1a93ff68117b55a7682eeff3603272975ab1f780f49f877004ff5025a4d", size = 16714, upload-time = "2026-12-24T03:37:47.753Z" },
+    { url = "https://files.pythonhosted.org/packages/9c/26/f0a6552caceb0c3afe8533047303747180765b14bd60003ab4b6db45c1cb/obsbot_tiny2_mcp-0.1.1-py3-none-any.whl", hash = "sha256:029853ddcb49a471c86166fdf677b4d2d258c72fd29961dc2a721957dad851e2", size = 16709, upload-time = "2026-12-24T23:29:40.905Z" },
 ]
 
 [[package]]
 name = "obsbot-tiny2-plugin"
-version = "0.1.0"
+version = "0.1.1"
 source = { virtual = "." }
 dependencies = [
     { name = "cryptography", version = "48.0.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
@@ -483,8 +483,8 @@ dependencies = [
 requires-dist = [
     { name = "cryptography", marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'", specifier = ">=49" },
     { name = "cryptography", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'", specifier = "<49" },
-    { name = "obsbot-tiny2", extras = ["vision"], specifier = "==0.1.0" },
-    { name = "obsbot-tiny2-mcp", specifier = "==0.1.0" },
+    { name = "obsbot-tiny2", extras = ["vision"], specifier = "==0.1.1" },
+    { name = "obsbot-tiny2-mcp", specifier = "==0.1.1" },
     { name = "opencv-python-headless", specifier = "<5" },
 ]
 
