@@ -69,9 +69,11 @@ jobs:
             echo "::error::CHANGELOG.md has no heading '## [$VERSION] - YYYY-MM-DD'."
             exit 1
           fi
-          TODAY=$(date -u +%Y-%m-%d)
-          if [ "${HEADING##* }" != "$TODAY" ]; then
-            echo "::warning::The changelog date is ${HEADING##* }, and today is $TODAY (UTC)."
+          # The date is the local date of the maintainer. It can be one day before or after the UTC date.
+          DATE="${HEADING##* }"
+          if [ "$DATE" != "$(date -u +%Y-%m-%d)" ] && [ "$DATE" != "$(date -u -d yesterday +%Y-%m-%d)" ] &&
+             [ "$DATE" != "$(date -u -d tomorrow +%Y-%m-%d)" ]; then
+            echo "::warning::The changelog date is $DATE, and today is $(date -u +%Y-%m-%d) (UTC)."
           fi
 
       # A bad value must stop the run here, not after the packages are published.

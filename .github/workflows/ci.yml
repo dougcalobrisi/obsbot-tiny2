@@ -54,7 +54,6 @@ jobs:
   test:
     needs: [lint]
     runs-on: ${{ matrix.os }}
-    # A slow package mirror can need more than 10 minutes for ffmpeg.
     timeout-minutes: 20
     # A pull request runs only Linux with the oldest and the newest Python.
     # A push to main, a manual run and a release run the full matrix. In a
@@ -82,9 +81,27 @@ jobs:
         run: uv sync --all-packages --all-extras --locked
 
       # Without ffmpeg, the tests of the recordings are skipped.
+      # The step usually takes 20 s. A package mirror that does not answer must not hold the job:
+      # each download has a time limit, and the step tries three times.
       - name: Install ffmpeg (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+        timeout-minutes: 6
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          options=(-o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20
+                   -o DPkg::Lock::Timeout=60)
+          # The update of the manual pages is slow, and the job does not need it.
+          sudo rm -f /var/lib/man-db/auto-update
+          for attempt in 1 2 3; do
+            if sudo timeout 100 apt-get "${options[@]}" update &&
+               sudo timeout 100 apt-get "${options[@]}" install -y --no-install-recommends ffmpeg; then
+              exit 0
+            fi
+            echo "::warning::Attempt $attempt to install ffmpeg failed."
+            sleep 5
+          done
+          exit 1
 
       - name: Install ffmpeg (macOS)
         if: runner.os == 'macOS'
