@@ -81,7 +81,7 @@ def _limit_instructions(limits: ServiceLimits) -> str:
     if limits == NO_LIMITS:
         return INSTRUCTIONS
     lines = ["The user started this server with limits. No tool can change them. get_status shows them in `limits`."]
-    for option in ("--read-only", "--presets-only", "--no-pictures"):
+    for option in ("--read-only", "--presets-only", "--no-pictures", "--pan-range", "--tilt-range"):
         refused = [name for name, action in _ACTIONS_BY_TOOL.items() if limits.refusing_option(action) == option]
         if refused:
             lines.append(f"The option {option} refuses these tools: {', '.join(refused)}.")

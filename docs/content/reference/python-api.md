@@ -90,10 +90,14 @@ camera.set_focus(None)        # automatic
 |---|---|
 | `read_ai() -> dict[str, int]` | The state of each AI feature. 0 means off. |
 | `disable_ai() -> list[str]` | Set all AI features to off. Return the names of the features that were on. |
+| `enable_ai(*features: str) -> list[str]` | Set the given features to on. Return the names of the features that were off. |
 
 The camera stores these settings. `disable_ai` raises `TransportError` if a feature stays on.
 The names are `AI tracking`, `tracking at power-on`, `auto zoom`, `gesture: target lock`,
 `gesture: zoom`, `gesture: dynamic zoom`, `gesture: direction change` and `zone tracking`.
+
+`enable_ai` raises `TransportError` if a feature stays off. It raises `ValueError` for `AI tracking`,
+`tracking at power-on` and an unknown name.
 
 ```python
 print(camera.disable_ai())    # for example ['auto zoom']
@@ -791,7 +795,7 @@ Module `obsbot_tiny2.service`.
 
 `CameraService` has one method for each action: `status()`,
 `aim(pan=None, tilt=None, zoom=None, relative=False, wait=False)`, `zoom()`, `set_zoom(level)`, `focus()`,
-`set_focus(level)`, `ai_status()`, `ai_off()`, `presets()`, `save_preset(name)`,
+`set_focus(level)`, `ai_status()`, `ai_off()`, `ai_on(feature)`, `presets()`, `save_preset(name)`,
 `recall_preset(name, wait=False)`, `delete_preset(name)`, `take_picture(width=1280, still=False)`,
 `locate_pixel(u, v, width=1280, pan=None, tilt=None, zoom=None, height_m=0.0)`,
 `aim_at_pixel(u, v, width=1280, pan=None, tilt=None, zoom=None, picture_rotated_180=None, wait=False)`,

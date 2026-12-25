@@ -41,7 +41,8 @@ Claude Code names the tools of the server `mcp__plugin_obsbot-tiny2_obsbot-tiny2
 2. **Read the status.** Call `get_status`. Report the model, the pose, the zoom and `limits`.
 3. **Examine the AI features.** Call `get_ai_status`. If `on` is not empty, tell the user that the camera
    can move without a command. Ask if you can call `disable_ai`. Tell them that the camera stores this
-   setting, and that these tools cannot set a feature to on again.
+   setting, and that these tools cannot set AI tracking or tracking at power-on to on again. If the server
+   has the tool `enable_ai`, it can set the other features to on again. Call it only if the user asks for it.
 4. **Try a small move.** If `limits.read_only` or `limits.presets_only` is true, do not do this step and
    step 6. Tell the user that the setting Access refuses moves, and go to step 5. If not, tell the user
    that the camera will turn. Call `aim` with `pan` 10, `relative`

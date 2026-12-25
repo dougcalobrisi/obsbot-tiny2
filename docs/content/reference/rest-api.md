@@ -35,6 +35,7 @@ depends on your system. If the server has a token, add `-H "Authorization: Beare
 | [`PUT /v1/focus`](#put-v1focus) | Set the focus | Lens |
 | [`GET /v1/ai`](#get-v1ai) | Read the AI features | No |
 | [`POST /v1/ai/off`](#post-v1aioff) | Set the AI features to off | No |
+| [`POST /v1/ai/on`](#post-v1aion) | Set an AI feature to on | Possible later |
 | [`GET /v1/presets`](#get-v1presets) | List the presets | No |
 | [`PUT /v1/presets/{name}`](#put-v1presetsname) | Save a preset | No |
 | [`POST /v1/presets/{name}/recall`](#post-v1presetsnamerecall) | Move to a preset | Yes |
@@ -299,6 +300,26 @@ $ curl -X POST http://127.0.0.1:8520/v1/ai/off
 
 ```json
 {"turned_off": ["auto zoom"]}
+```
+
+## POST /v1/ai/on
+
+Set one AI feature to on. The camera can then move or zoom without a command. The camera stores this setting.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `feature` | string | yes | `auto zoom`, `zone tracking`, `gesture: target lock`, `gesture: zoom`, `gesture: dynamic zoom` or `gesture: direction change`. |
+
+| Field | Type | Meaning |
+|---|---|---|
+| `turned_on` | array | The name of the feature, if it was off. |
+
+```console
+$ curl -X POST http://127.0.0.1:8520/v1/ai/on -H "Content-Type: application/json" -d '{"feature": "auto zoom"}'
+```
+
+```json
+{"turned_on": ["auto zoom"]}
 ```
 
 ## GET /v1/presets

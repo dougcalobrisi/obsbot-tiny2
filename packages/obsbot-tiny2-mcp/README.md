@@ -107,6 +107,7 @@ The server does not start with a value that is not valid.
 | `set_focus` | Lock the focus at a level, or set automatic focus with null. | Yes (lens) |
 | `get_ai_status` | Read the state of each AI feature. | No |
 | `disable_ai` | Set all AI features to off. The camera stores this setting. | No |
+| `enable_ai` | Set one AI feature to on. The camera can then move without a command. The camera stores this setting. | Yes |
 | `list_presets` | List the saved presets. | No |
 | `save_preset` | Save the current pose and zoom with a name. | No |
 | `recall_preset` | Move to a preset. It can wait for the end of the move. | Yes |
@@ -137,6 +138,8 @@ USB port is open, the three tools refuse. After a hardware change, start the ser
 `--video-timeout`.
 
 An AI feature that is on can move the camera without a command. Use `disable_ai` to prevent this.
+`enable_ai` sets most features to on again. The options `--read-only`, `--presets-only`, `--pan-range` and
+`--tilt-range` refuse it, because the camera can then move out of the limits.
 
 **Warning:** `take_picture` gives the assistant a picture of the room where the camera is. Use
 `--no-pictures` to prevent this. Or let your MCP client ask for your approval before it calls this tool.

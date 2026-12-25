@@ -56,7 +56,7 @@ Start with a server that cannot move the camera and cannot take pictures:
 claude mcp add obsbot-tiny2 -- uvx --with "obsbot-tiny2[vision]" obsbot-tiny2-mcp --read-only --no-pictures
 ```
 
-Start Claude Code, and type `/mcp`. The list shows `obsbot-tiny2` and its tools. The server has 16
+Start Claude Code, and type `/mcp`. The list shows `obsbot-tiny2` and its tools. The server has 17
 tools, and it lists all of them, also those that it refuses.
 
 Ask the assistant:

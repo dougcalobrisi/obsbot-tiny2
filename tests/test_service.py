@@ -90,6 +90,11 @@ def test_ai(service):
     assert service.ai_status()["on"] == ["auto zoom"]
     assert service.ai_off() == {"turned_off": ["auto zoom"]}
     assert service.ai_status()["on"] == []
+    assert service.ai_on("zone tracking") == {"turned_on": ["zone tracking"]}
+    assert service.ai_on("zone tracking") == {"turned_on": []}
+    for name in ("AI tracking", "tracking at power-on", "none"):
+        assert error_code(service.ai_on, name) == "invalid_argument"
+    assert service.ai_status()["on"] == ["zone tracking"]
 
 
 def test_presets(service, camera):
@@ -185,7 +190,8 @@ def check_schema(value, schema, place="result"):
 
 def test_the_results_agree_with_the_table(service, camera, monkeypatch):
     monkeypatch.setattr(discovery, "list_cameras", lambda: [camera.info])
-    arguments = {"aim": {"pan": 3}, "set_zoom": {"level": 3}, "set_focus": {"level": 3}}
+    arguments = {"aim": {"pan": 3}, "set_zoom": {"level": 3}, "set_focus": {"level": 3},
+                 "ai_on": {"feature": "zone tracking"}}
     actions = {action.method: action for action in ACTIONS}
     # `test_service_points.py` examines the actions that need a calibration.
     other = ("save_preset", "take_picture", "select_camera", "locate_pixel", "aim_at_pixel", "aim_at_point")
@@ -593,12 +599,12 @@ def limited_service(camera, **limits):
     return CameraService(camera, LimitedController(camera, PresetStore(None), ServiceLimits(**limits)))
 
 
-CHANGES = {"aim", "set_zoom", "set_focus", "ai_off", "save_preset", "recall_preset", "delete_preset",
+CHANGES = {"aim", "set_zoom", "set_focus", "ai_off", "ai_on", "save_preset", "recall_preset", "delete_preset",
            "select_camera", "aim_at_pixel", "aim_at_point"}
 ARGUMENTS = {"aim": {"pan": 3}, "set_zoom": {"level": 3}, "set_focus": {"level": 3}, "save_preset": {"name": "b"},
              "recall_preset": {"name": "a"}, "delete_preset": {"name": "a"},
              "locate_pixel": {"u": 1, "v": 1}, "aim_at_pixel": {"u": 1, "v": 1}, "aim_at_point": {"x": 0, "y": 1},
-             "select_camera": {"device": "fake"}}
+             "select_camera": {"device": "fake"}, "ai_on": {"feature": "auto zoom"}}
 
 
 @pytest.mark.parametrize(("limits", "refused"), [
@@ -606,6 +612,8 @@ ARGUMENTS = {"aim": {"pan": 3}, "set_zoom": {"level": 3}, "set_focus": {"level":
     ({"read_only": True}, CHANGES),
     ({"no_pictures": True}, {"take_picture"}),
     ({"presets_only": True}, CHANGES - {"recall_preset", "ai_off"}),
+    ({"pan_range": (-100, 100)}, {"ai_on"}),
+    ({"tilt_range": (-30, 30)}, {"ai_on"}),
     ({"read_only": True, "presets_only": True, "no_pictures": True}, CHANGES | {"take_picture"}),
 ])
 def test_the_limits_refuse_actions(camera, monkeypatch, limits, refused):
@@ -634,7 +642,8 @@ def test_the_limits_refuse_actions(camera, monkeypatch, limits, refused):
         assert "forbidden" in action.errors
     if limits.get("read_only"):
         assert camera.calls == []
-    assert {name: service.status()["limits"][name] for name in limits} == limits
+    given = ServiceLimits(**limits).to_json()
+    assert {name: service.status()["limits"][name] for name in limits} == {name: given[name] for name in limits}
 
 
 def test_an_action_that_declares_nothing_is_refused():

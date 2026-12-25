@@ -116,6 +116,13 @@ The data of the command is one byte: 0 for off, 1 for on.
 COMMAND_AUTO_ZOOM = 0x0A44
 """The command that sets auto zoom. The data is one byte: 0 for off, 1 for on."""
 
+FEATURES_WITH_ON_COMMAND = (FEATURE_AUTO_ZOOM, *SWITCHES)
+"""The features that the library can set to on. Each has a command with the value 1 for on.
+
+The other two features select a tracking mode. The library does not know the values of the modes, and it
+must not send a value that is a guess.
+"""
+
 COMMAND_TRACKING_OFF = bytes((0x16, 0x02, 0x00, 0x00))
 """The short command on `STATUS_SELECTOR` that stops AI tracking.
 

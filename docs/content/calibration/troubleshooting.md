@@ -91,7 +91,7 @@ The commands `lens capture`, `offset capture` and `floor mark` set all AI featur
 
 | Message | Cause | Remedy |
 |---|---|---|
-| `AI features set to off: <names>. The camera stores this setting.` | These features were on. This is not an error. | Nothing. This library cannot set them to on again. |
+| `AI features set to off: <names>. The camera stores this setting.` | These features were on. This is not an error. | Nothing. To set a feature to on again, see [AI features](../guides/ai-features.md). |
 | `these AI features are still on: <names>` | The camera did not set the features to off. | Start the command again. See [Troubleshooting](../troubleshooting.md#the-camera-moves-without-a-command). |
 
 ## Software and video

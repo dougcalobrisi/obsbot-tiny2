@@ -6,6 +6,17 @@ This file records all notable changes to this project. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `obsbot-tiny2 ai on`, `Camera.enable_ai`, `POST /v1/ai/on` and the MCP tool `enable_ai` set an AI feature to
+  on: auto zoom, zone tracking and the four gestures. They cannot set AI tracking or tracking at power-on to on.
+- A server with `--read-only`, `--presets-only`, or a smaller pan or tilt range refuses this action.
+
+### Fixed
+
+- The skill `time-lapse` obeys the setting "Let Claude take pictures".
+- The skill `scan-room` puts the camera back also if the scan stops early.
+
 ## [0.1.1] - 2026-12-24
 
 This release changes the Claude Code plugin. The library and the MCP server have no changes.
