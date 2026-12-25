@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import math
 
+from obsbot_tiny2 import ai
 from obsbot_tiny2.camera import (
     FOCUS_LIMITS,
     PAN_LIMITS_DEGREES,
@@ -139,6 +140,14 @@ class FakeCamera(Camera):
         self.ai = dict.fromkeys(self.ai, 0)
         self.calls.append(("disable_ai",))
         return was_on
+
+    def enable_ai(self, *features: str) -> list[str]:
+        self._use()
+        names = ai.checked_features(features)
+        was_off = [name for name in names if not self.ai[name]]
+        self.ai.update(dict.fromkeys(was_off, 1))
+        self.calls.append(("enable_ai", *names))
+        return was_off
 
     def query(self, receiver: int, command: int) -> bytes:
         self._use()

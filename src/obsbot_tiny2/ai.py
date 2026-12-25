@@ -1,12 +1,12 @@
-"""Read and stop the camera functions that move the gimbal or the zoom without a request.
+"""Read, stop and start the camera functions that move the gimbal or the zoom without a request.
 
-`Camera.read_ai` and `Camera.disable_ai` use this module. It does no input or output itself: the
-caller gives the functions that exchange the messages.
+`Camera.read_ai`, `Camera.disable_ai` and `Camera.enable_ai` use this module. It does no input
+or output itself: the caller gives the functions that exchange the messages.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
 from obsbot_tiny2 import protocol
 from obsbot_tiny2.errors import TransportError
@@ -61,3 +61,43 @@ def disable(*, read: Callable[[], dict[str, int]], send_short: Callable[[bytes],
             raise TransportError(f"these AI features are still on: {', '.join(still_on)}")
         sleep(_SETTLE_POLL_SECONDS)
     return was_on
+
+
+def checked_features(features: Iterable[str]) -> list[str]:
+    """Return the features, each one time. Raises `ValueError` if the library cannot set one of them to on."""
+    names = list(dict.fromkeys(features))
+    permitted = ", ".join(protocol.FEATURES_WITH_ON_COMMAND)
+    if not names:
+        raise ValueError(f"give one or more AI features: {permitted}")
+    for name in names:
+        if name in (protocol.FEATURE_AI_TRACKING, protocol.FEATURE_POWER_ON_TRACKING):
+            raise ValueError(f"the library cannot set {name!r} to on; use the software of the camera maker")
+        if name not in protocol.FEATURES_WITH_ON_COMMAND:
+            raise ValueError(f"unknown AI feature {name!r}; use one of: {permitted}")
+    return names
+
+
+def enable(features: Iterable[str], *, read: Callable[[], dict[str, int]],
+           command: Callable[[int, int, bytes], None], sleep: Callable[[float], None],
+           monotonic: Callable[[], float]) -> list[str]:
+    """Set each feature to on, and read back until all are on.
+
+    Returns the names of the features that were off. Raises `ValueError` before the first command if a name is
+    not correct, and `TransportError` if a feature stays off.
+    """
+    names = checked_features(features)
+    state = read()
+    was_off = [name for name in names if not state[name]]
+    for name in was_off:
+        code = protocol.COMMAND_AUTO_ZOOM if name == protocol.FEATURE_AUTO_ZOOM else protocol.SWITCHES[name][0]
+        command(protocol.RECEIVER_TRACKING, code, b"\x01")
+    deadline = monotonic() + protocol.SETTLE_SECONDS
+    while was_off:
+        state = read()
+        still_off = [name for name in names if not state[name]]
+        if not still_off:
+            break
+        if monotonic() >= deadline:
+            raise TransportError(f"these AI features are still off: {', '.join(still_off)}")
+        sleep(_SETTLE_POLL_SECONDS)
+    return was_off

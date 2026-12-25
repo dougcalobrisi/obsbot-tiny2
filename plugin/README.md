@@ -23,7 +23,7 @@ Then install the plugin in Claude Code, and let Claude set up the camera:
 
 ## What the plugin contains
 
-- **An MCP server**, with 16 tools for the camera. Its settings limit the moves, the presets and the pictures.
+- **An MCP server**, with the tools for the camera. Its settings limit the moves, the presets and the pictures.
 - **Four skills**: `set-up-camera`, `scan-room`, `visit-presets` and `time-lapse`.
 
 ## What the plugin runs, sends and gets

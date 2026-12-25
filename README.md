@@ -11,7 +11,8 @@
 obsbot-tiny2 controls the gimbal, the zoom and the focus of an OBSBOT Tiny 2 or Tiny 2 Lite camera on
 Linux and macOS. It is a Python library, a command, a REST server, an MCP server and a Claude Code plugin.
 
-- **No driver and no `sudo`.** The camera stays a usual webcam.
+- **No driver, and no `sudo` to control the camera.** On Linux, it can be necessary one time, to give your user
+  access to the camera. The camera stays a usual webcam.
 - **Control while a different program streams the video.**
 - **No dependencies in the core package.** Pictures need the `vision` extra.
 - **Limits that the server enforces.** Read only, presets only, no pictures, a pan range and a tilt range.
@@ -43,7 +44,7 @@ Turn the camera to the door and save this view as "door".
 
 ## AI assistants
 
-The MCP server gives an assistant 16 tools: aim, zoom, focus, presets, pictures, the AI features and the
+The MCP server gives an assistant 17 tools: aim, zoom, focus, presets, pictures, the AI features and the
 list of cameras. The server runs on your computer and opens no network port.
 
 ```sh
@@ -98,6 +99,7 @@ all AI features to off. The camera stores these settings.
 
 ```sh
 obsbot-tiny2 ai off
+obsbot-tiny2 ai on "auto zoom"           # set one feature to on again
 ```
 
 ## Pictures and video

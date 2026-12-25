@@ -6,7 +6,7 @@ import types
 
 import pytest
 
-from obsbot_tiny2 import CameraInfo, Exposure, TransportError, discovery
+from obsbot_tiny2 import CameraInfo, Exposure, TransportError, discovery, protocol
 from obsbot_tiny2.cli import control, main
 from obsbot_tiny2.testing import AI_FEATURES, FakeCamera
 
@@ -130,7 +130,17 @@ def test_ai(camera, capsys):
     assert tuple(json.loads(run(capsys, "ai", "status", "--json")[1])) == AI_FEATURES
     assert run(capsys, "ai", "off") == (0, "set to off: auto zoom\n", "")
     assert run(capsys, "ai", "off") == (0, "all AI features were off\n", "")
+    assert run(capsys, "ai", "on", "auto zoom", "gesture: zoom") == (0, "set to on: auto zoom, gesture: zoom\n", "")
+    assert run(capsys, "ai", "on", "auto zoom") == (0, "these AI features were on\n", "")
+    code, out, err = run(capsys, "ai", "on", "AI tracking")
+    assert (code, out) == (1, "") and "cannot set 'AI tracking' to on" in err
     assert camera.closed
+
+
+def test_ai_on_without_a_name_opens_no_camera(capsys, monkeypatch):
+    monkeypatch.setattr(control, "open_camera", lambda device: pytest.fail("the camera opens"))
+    code, out, _ = run(capsys, "ai", "on")
+    assert code == 0 and out.splitlines()[1:] == [f"  {name}" for name in protocol.FEATURES_WITH_ON_COMMAND]
 
 
 def test_presets(camera, capsys, presets_file):

@@ -46,7 +46,8 @@ AI on:    none
 
 Your values are different. If the line `AI on` shows a feature, the camera can move without a
 command from you. To set all AI features to off, run this command. The camera stores this setting.
-This library cannot set a feature to on again.
+The library can set most features to on again, but not AI tracking. See
+[AI features](../guides/ai-features.md).
 
 ```sh
 obsbot-tiny2 ai off

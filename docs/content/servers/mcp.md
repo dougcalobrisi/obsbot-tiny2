@@ -177,6 +177,7 @@ change them.
 | Move to a preset | Refused | Permitted | Permitted |
 | Save or delete a preset | Refused | Refused | Permitted |
 | Set the AI features to off | Refused | Permitted | Permitted |
+| Set an AI feature to on | Refused | Refused | Permitted |
 | Select a different camera | Refused | Refused | Permitted |
 
 `--presets-only` refuses the selection of a different camera. If not, a later move to a preset turns a
@@ -195,6 +196,8 @@ camera:
 uvx --with "obsbot-tiny2[vision]" obsbot-tiny2-mcp --pan-range=-60,60 --tilt-range=-20,20
 ```
 
+- A server with a smaller range also refuses to set an AI feature to on. The feature can turn the camera out
+  of the range.
 - The server examines the target of each move, also of a relative move and of a move to a preset.
 - A move also sends the axis that a request does not give, with its current value. If that value is more
   than 2 degrees out of its range, the server refuses the move. Then give the two axes, with values in the
@@ -226,6 +229,7 @@ The limits do not apply to these things:
 | `aim_at_point` | The gimbal |
 | `set_zoom` | The zoom. The zoom is digital. |
 | `set_focus` | The focus of the lens |
+| `enable_ai` | The gimbal or the zoom, later and without a command |
 
 `aim`, `recall_preset`, `aim_at_pixel` and `aim_at_point` have the argument `wait`. With it, the tool
 returns after the camera is still, so it is not necessary for the assistant to read the status many

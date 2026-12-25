@@ -203,7 +203,7 @@ Each switch is a command frame to receiver 4 with one data byte: 0 for off, 1 fo
 | `zone tracking` | `0x08C4` | 10 |
 | `auto zoom` | `0x0A44` | (query `0x0A84`) |
 
-The library only sends the value 0.
+The library sends 1 only for the features that you give to `enable_ai`.
 
 ### Short commands
 
@@ -213,6 +213,8 @@ The library writes these on selector 6. The form is tag, length, value.
 |---|---|
 | `16 02 00 00` | Stop AI tracking |
 | `19 01 00` | Stop tracking at power-on |
+
+The values that start a tracking mode are not known, so the library does not send them.
 
 ### How `disable_ai` operates
 

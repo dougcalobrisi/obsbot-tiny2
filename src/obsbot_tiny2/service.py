@@ -26,7 +26,7 @@ from pathlib import Path
 from types import TracebackType
 from typing import Any
 
-from obsbot_tiny2 import discovery
+from obsbot_tiny2 import ai, discovery, protocol
 from obsbot_tiny2.camera import (
     FOCUS_LIMITS,
     MOVE_START_SECONDS,
@@ -256,6 +256,8 @@ class Action:
       refuses it.
     - `permitted_with_read_only` and `permitted_with_presets_only` are true if a server with the option
       `--read-only` or `--presets-only` does the action. An action that is `read_only` does not need them.
+    - `can_leave_ranges` is true if the camera can then move out of `ServiceLimits.pan_range` and
+      `ServiceLimits.tilt_range`. A server with a smaller range refuses the action.
     - `errors` contains the codes from `ERROR_CODES` that the action can give. The class adds
       `forbidden` if an option of the server can refuse the action.
 
@@ -276,6 +278,7 @@ class Action:
     takes_picture: bool = False
     permitted_with_read_only: bool = False
     permitted_with_presets_only: bool = False
+    can_leave_ranges: bool = False
     picture_details: dict[str, Any] | None = None
     errors: tuple[str, ...] = ("invalid_argument", "unavailable", "unsupported")
 
@@ -538,6 +541,14 @@ ACTIONS = (
            "POST", "/v1/ai/off",
            _object("The change.", turned_off=_list({"type": "string"}, "The names of the features that were on.")),
            tool="disable_ai", replaces_data=True, permitted_with_presets_only=True),
+    Action("ai_on", "Set an AI feature to on",
+           "Set one AI feature to on. The physical camera can then move or zoom without a command, and out of each "
+           "limit of the server. The camera stores this setting. Ask the user before you call this action.",
+           "POST", "/v1/ai/on",
+           _object("The change.", turned_on=_list({"type": "string"}, "The name of the feature, if it was off.")),
+           tool="enable_ai", moves_camera=True, replaces_data=True, can_leave_ranges=True,
+           parameters=(Parameter("feature", "string", "The name of the feature: "
+                                 f"{', '.join(protocol.FEATURES_WITH_ON_COMMAND)}.", required=True),)),
     Action("presets", "List the presets", "List the saved presets. This action does not move the camera.",
            "GET", "/v1/presets", _object("The presets.", presets=_list(_PRESET, "All presets, sorted by name.")),
            tool="list_presets", read_only=True),
@@ -605,7 +616,8 @@ class ServiceLimits:
     - `no_pictures` refuses each action with `Action.takes_picture`.
     - `presets_only` refuses each action that is not `Action.read_only` or
       `Action.permitted_with_presets_only`.
-    - `pan_range` and `tilt_range` contain the minimum and the maximum in degrees.
+    - `pan_range` and `tilt_range` contain the minimum and the maximum in degrees. A range that is smaller than
+      the range of the camera also refuses each action with `Action.can_leave_ranges`.
 
     An action that declares nothing in the table is refused. Raises `ValueError` if a range is not valid.
     """
@@ -633,6 +645,11 @@ class ServiceLimits:
             return "--read-only"
         if self.presets_only and not (action.read_only or action.permitted_with_presets_only):
             return "--presets-only"
+        if action.can_leave_ranges:
+            if self.pan_range != PAN_LIMITS_DEGREES:
+                return "--pan-range"
+            if self.tilt_range != TILT_LIMITS_DEGREES:
+                return "--tilt-range"
         return None
 
     def check(self, action: Action) -> None:
@@ -1000,6 +1017,15 @@ class CameraService:
         """Set all AI features to off."""
         with _service_errors():
             return {"turned_off": self._camera.disable_ai()}
+
+    def ai_on(self, feature: str) -> dict[str, Any]:
+        """Set one AI feature to on."""
+        try:
+            ai.checked_features([feature])
+        except ValueError as error:
+            raise InvalidArgumentError(str(error)) from error
+        with _service_errors():
+            return {"turned_on": self._camera.enable_ai(feature)}
 
     def presets(self) -> dict[str, Any]:
         """List the presets."""

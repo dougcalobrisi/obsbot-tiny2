@@ -1,7 +1,7 @@
 ---
 title: "AI features"
 weight: 30
-description: "Find the AI features that move the camera or the zoom without a command, and set them to off."
+description: "Find the AI features that move the camera or the zoom without a command, and set them to off or on."
 ---
 
 The camera has functions that move the gimbal or the zoom without a command from your program. If a
@@ -51,8 +51,25 @@ If no feature was on, the command prints `all AI features were off`.
 
 > [!WARNING]
 > The camera stores these settings. They stay off after you disconnect the camera, and on other
-> computers. This library cannot set a feature to on. Use the software of the camera maker to do
-> that.
+> computers.
+
+To set a feature to on, give its name. You can give more than one name:
+
+```sh
+obsbot-tiny2 ai on "auto zoom" "gesture: zoom"
+```
+
+```text
+set to on: auto zoom, gesture: zoom
+```
+
+Without a name, the command lists the features that it can set to on, and it changes nothing.
+
+> [!WARNING]
+> A feature that is on can move the camera or the zoom without a command. The camera stores this setting too.
+
+The library cannot set `AI tracking` or `tracking at power-on` to on. These two features select a tracking
+mode, and the library does not know the values of the modes. Use the software of the camera maker.
 
 ## From Python
 
@@ -69,6 +86,10 @@ with Camera.open() as camera:
 
 `disable_ai` sets each feature to off and reads the state until all features are off. It returns the
 names of the features that were on. It raises `TransportError` if a feature stays on.
+
+`enable_ai("auto zoom")` sets the given features to on, and reads the state until they are on. It returns the
+names of the features that were off. It raises `ValueError` for a name that it cannot set to on, and
+`TransportError` if a feature stays off.
 
 `disable_ai` always sends the command that stops AI tracking. A mode that follows a person can read
 as off while no person is in the picture.

@@ -168,6 +168,20 @@ def _ai_off(arguments: argparse.Namespace) -> int:
     return 0
 
 
+def _ai_on(arguments: argparse.Namespace) -> int:
+    from obsbot_tiny2 import protocol
+
+    if not arguments.features:
+        print("give one or more of these features:")
+        for name in protocol.FEATURES_WITH_ON_COMMAND:
+            print(f"  {name}")
+        return 0
+    with open_camera(arguments.device) as camera:
+        was_off = camera.enable_ai(*arguments.features)
+    print(f"set to on: {', '.join(was_off)}" if was_off else "these AI features were on")
+    return 0
+
+
 def _preset_store(arguments: argparse.Namespace, camera: CameraInfo | None = None) -> PresetStore:
     """Get the store of the selected camera. `camera` is the open camera, if the command has one."""
     if arguments.presets_file:
@@ -273,12 +287,17 @@ def register(subparsers: argparse._SubParsersAction) -> None:
     _add_json_option(parser)
     parser.set_defaults(handler=_focus)
 
-    actions = _add_group(subparsers, "ai", "Show or stop the AI features of the camera.")
+    actions = _add_group(subparsers, "ai", "Show, stop or start the AI features of the camera.")
     parser = _add_command(actions, "status", "Show which AI features are on.")
     _add_json_option(parser)
     parser.set_defaults(handler=_ai_status)
     parser = _add_command(actions, "off", "Set all AI features to off. The camera stores these settings.")
     parser.set_defaults(handler=_ai_off)
+    parser = _add_command(actions, "on", "Set AI features to on. The camera can then move without a command. "
+                                         "The camera stores these settings.")
+    parser.add_argument("features", metavar="FEATURE", nargs="*",
+                        help="the name of a feature, in quotation marks; without a name, list the features")
+    parser.set_defaults(handler=_ai_on)
 
     presets_file = argparse.ArgumentParser(add_help=False)
     presets_file.add_argument("--presets-file", metavar="FILE",
