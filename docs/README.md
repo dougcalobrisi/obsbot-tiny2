@@ -41,6 +41,10 @@ The `_index.md` file of a section has a `title`, a `description`, a `weight` and
 - The `title` in the front matter is the H1. Do not start a page with a `# Title` line.
 - Use relative paths to `.md` files for links between pages. The build fails for a link to a page
   that does not exist. `scripts/check-docs-links.py` checks each `#anchor` after the build.
+- If you move a page, put its old URL in `aliases:` in the front matter of the page. If you remove a
+  page, put its URL in the `aliases:` of the nearest page. `published-urls.txt` lists all published
+  page URLs. When you add a page, add its URL to the list. The link check fails if the site does not
+  have a listed URL, or if a page is not in the list. Delete a line only to remove a URL on purpose.
 - Use GitHub alerts for notes (`> [!NOTE]`, `> [!WARNING]`). Use a `mermaid` block for a diagram.
 
 ## Generated pages

@@ -5,10 +5,14 @@ Hugo examines that a linked page exists, but not that its #anchor exists. This s
 the built site and reports each internal reference that has no target. It examines <a href> links, <link href>
 resources, SVG <use> icons and the destination of an alias page.
 
+With --published-urls, the script also compares the site with a list of all published page URLs. It reports a
+listed URL that the site does not have, and a page that is not in the list.
+
 Usage:
-  scripts/check-docs-links.py docs/public --hugo-config docs/hugo.toml
+  scripts/check-docs-links.py docs/public --hugo-config docs/hugo.toml \
+      --published-urls docs/published-urls.txt
   scripts/check-docs-links.py docs/public --base-url https://doug.sh/docs/obsbot-tiny2/
-The exit status is 0 if each internal reference has a target, and 1 if not.
+The exit status is 0 if each internal reference has a target and the list is correct, and 1 if not.
 """
 
 import argparse
@@ -130,6 +134,32 @@ def find_broken_links(site_root, base_url):
     return broken_links
 
 
+def read_published_urls(list_path):
+    """Return the page URLs in the list, for example /faq/. Ignore empty lines and # comments."""
+    published_urls = []
+    for list_line in Path(list_path).read_text(encoding="utf-8").splitlines():
+        published_url = list_line.strip()
+        if not published_url or published_url.startswith("#"):
+            continue
+        if not (published_url.startswith("/") and published_url.endswith("/")):
+            raise ValueError(f"{list_path}: {published_url!r} must start and end with a slash")
+        published_urls.append(published_url)
+    return published_urls
+
+
+def compare_published_urls(site_root, published_urls):
+    """Return the listed URLs that the site does not have, and the pages that are not in the list.
+
+    An alias page is also a page, because the old URL continues to operate.
+    """
+    site_root = Path(site_root)
+    built_urls = set()
+    for index_path in site_root.rglob("index.html"):
+        page_directory = index_path.parent.relative_to(site_root).as_posix()
+        built_urls.add("/" if page_directory == "." else f"/{page_directory}/")
+    return sorted(set(published_urls) - built_urls), sorted(built_urls - set(published_urls))
+
+
 def base_url_from_hugo_config(config_path):
     """Return the baseURL of a Hugo TOML configuration file."""
     with open(config_path, "rb") as config_file:
@@ -153,6 +183,9 @@ def main(argv=None):
     base_url_source.add_argument(
         "--base-url", help="the baseURL of the site"
     )
+    parser.add_argument(
+        "--published-urls", help="the list of all published page URLs, for example docs/published-urls.txt"
+    )
     arguments = parser.parse_args(argv)
     site_root = Path(arguments.site_root)
     if not (site_root / "index.html").is_file():
@@ -166,11 +199,32 @@ def main(argv=None):
             return 1
     else:
         base_url = arguments.base_url
+    gone_urls, unlisted_urls = [], []
+    if arguments.published_urls:
+        try:
+            published_urls = read_published_urls(arguments.published_urls)
+        except (OSError, ValueError) as list_error:
+            print(f"ERROR: {list_error}", file=sys.stderr)
+            return 1
+        gone_urls, unlisted_urls = compare_published_urls(site_root, published_urls)
+    for gone_url in gone_urls:
+        print(
+            f"{gone_url}: the site does not have this published page. "
+            "Add the URL to `aliases:` of the page that replaces it."
+        )
+    for unlisted_url in unlisted_urls:
+        print(f"{unlisted_url}: the list does not have this page. Add the URL to {arguments.published_urls}.")
     broken_links = find_broken_links(site_root, base_url)
     for page_name, href, problem in broken_links:
         print(f"{page_name}: {href}: {problem}")
     if broken_links:
         print(f"{len(broken_links)} broken internal link(s).", file=sys.stderr)
+    if gone_urls or unlisted_urls:
+        print(
+            f"{len(gone_urls)} published URL(s) not in the site, {len(unlisted_urls)} page(s) not in the list.",
+            file=sys.stderr,
+        )
+    if broken_links or gone_urls or unlisted_urls:
         return 1
     print("Each internal link, resource and anchor has a target.")
     return 0

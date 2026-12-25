@@ -1,0 +1,57 @@
+# All page URLs that this site has published, relative to its base URL.
+# If you move or remove a page, keep its line. Put the URL in the `aliases:` of the page that replaces it.
+# Add a line for each new page. Delete a line only to remove a URL on purpose. The URL then gives a 404.
+# scripts/check-docs-links.py compares this list with the built site (docs.yml).
+/
+/assistants/
+/assistants/claude-plugin/
+/assistants/examples/
+/assistants/mcp-clients/
+/calibration/
+/calibration/files/
+/calibration/floor-calibration/
+/calibration/homography/
+/calibration/lens-calibration/
+/calibration/make-a-board/
+/calibration/offset-calibration/
+/calibration/overview/
+/calibration/troubleshooting/
+/concepts/
+/concepts/architecture/
+/concepts/coordinates/
+/concepts/protocol/
+/concepts/safety/
+/concepts/supported-cameras/
+/concepts/transports/
+/faq/
+/get-started/
+/get-started/claude-code/
+/get-started/first-move/
+/get-started/installation/
+/guides/
+/guides/ai-features/
+/guides/aim-and-presets/
+/guides/capture/
+/guides/pixel-to-floor/
+/guides/points-and-aiming/
+/guides/recipes/
+/guides/recording/
+/guides/several-cameras/
+/guides/testing-your-code/
+/guides/zoom-and-focus/
+/reference/
+/reference/changelog/
+/reference/cli/
+/reference/mcp-tools/
+/reference/python-api/
+/reference/rest-api/
+/servers/
+/servers/mcp/
+/servers/rest/
+/troubleshooting/
+/tutorials/
+/tutorials/mcp-assistant/
+/tutorials/preset-pictures/
+/tutorials/python-library/
+/tutorials/rest-server/
+/tutorials/time-lapse/
