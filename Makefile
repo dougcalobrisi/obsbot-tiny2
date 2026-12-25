@@ -33,7 +33,7 @@ docs-serve:
 
 # Build the docs site as CI does, then check its links and anchors.
 docs-build:
-	cd docs && hugo --minify --printPathWarnings --panicOnWarning
+	cd docs && hugo --cleanDestinationDir --minify --printPathWarnings --panicOnWarning
 	uv run --no-project --python 3.13 python scripts/check-docs-links.py docs/public --hugo-config docs/hugo.toml --published-urls docs/published-urls.txt
 
 # Remove the build files
