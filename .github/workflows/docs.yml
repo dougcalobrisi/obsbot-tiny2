@@ -64,8 +64,9 @@ jobs:
         run: hugo --minify --printPathWarnings --panicOnWarning
 
       # Hugo checks that a linked page exists, not that its #anchor exists.
+      # The list finds a page that moved without an alias.
       - name: Check internal links, resources and anchors
-        run: python3 scripts/check-docs-links.py docs/public --hugo-config docs/hugo.toml
+        run: python3 scripts/check-docs-links.py docs/public --hugo-config docs/hugo.toml --published-urls docs/published-urls.txt
 
       - name: Upload Pages artifact
         if: vars.DOCS_DEPLOY == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
