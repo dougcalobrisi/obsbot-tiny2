@@ -8,6 +8,10 @@
 
 **Let a program, or an AI assistant, aim an OBSBOT Tiny 2 camera and look through it.**
 
+[![An agent in a terminal takes a picture, turns a simulated webcam to a toy mouse on a desk and zooms in on it.](https://doug.sh/media/obsbot-tiny2/agent-aims-camera-v1.gif)](https://doug.sh/posts/obsbot-tiny2/)
+
+*A real agent with a simulated camera. Click for the full video.*
+
 obsbot-tiny2 controls the gimbal, the zoom and the focus of an OBSBOT Tiny 2 or Tiny 2 Lite camera on
 Linux and macOS. It is a Python library, a command, a REST server, an MCP server and a Claude Code plugin.
 
