@@ -14,7 +14,7 @@ camera.
 2. Make sure that `obsbot-tiny2 status` operates.
 3. Make sure that the line `AI on` of the status shows `none`. An AI feature can move the camera while
    your program uses it. If a feature is on, run `obsbot-tiny2 ai off`. The camera stores this setting,
-   and this library cannot set a feature to on again.
+   and the library cannot set AI tracking to on again. See [AI features](../guides/ai-features.md).
 
 ## Step 1: open the camera and read it
 

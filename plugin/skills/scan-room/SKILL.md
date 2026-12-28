@@ -25,7 +25,8 @@ Claude Code names the tools of the server `mcp__plugin_obsbot-tiny2_obsbot-tiny2
 - **Use only angles that the server permits.** `get_status` shows them in `limits`.
 - **Wait for a still camera.** Call `aim` with `wait` true, and `take_picture` with `still` true. A
   picture from a camera that moves does not agree with its pose.
-- **Put the camera back.** At the end, go back to the pose and the zoom from the start.
+- **Put the camera back.** At the end, go back to the pose and the zoom from the start. Do this also if
+  the scan stops early, because of an error or because the user stops it. If this move fails, tell the user.
 - **Do not say more than the pictures show.** Say what you are not sure about. Do not name a person.
 - **An error names an option of the server.** `--read-only` and `--presets-only` are the plugin setting
   Access. `--no-pictures` is the setting "Let Claude take pictures". `--pan-range` and `--tilt-range` are
@@ -45,7 +46,7 @@ Claude Code names the tools of the server `mcp__plugin_obsbot-tiny2_obsbot-tiny2
    with `still` true. Read the pose that comes with the picture.
 6. Call `aim` with the pose and the zoom from step 1, and `wait` true.
 
-If the server refuses a tool, stop. Tell the user the error text and the setting that refuses it.
+If the server refuses a tool, stop. If the camera moved, do step 6 first. Tell the user the error text and the setting that refuses it.
 
 ## Report
 

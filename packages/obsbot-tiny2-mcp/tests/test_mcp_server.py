@@ -40,9 +40,9 @@ from obsbot_tiny2.service import (
 from obsbot_tiny2.testing import FakeCamera
 
 PACKAGE_DIRECTORY = Path(__file__).resolve().parent.parent
-TOOLS = {"get_status", "aim", "set_zoom", "set_focus", "get_ai_status", "disable_ai", "list_presets", "save_preset",
-         "recall_preset", "delete_preset", "take_picture", "list_cameras", "select_camera", "locate_pixel",
-         "aim_at_pixel", "aim_at_point"}
+TOOLS = {"get_status", "aim", "set_zoom", "set_focus", "get_ai_status", "disable_ai", "enable_ai", "list_presets",
+         "save_preset", "recall_preset", "delete_preset", "take_picture", "list_cameras", "select_camera",
+         "locate_pixel", "aim_at_pixel", "aim_at_point"}
 
 
 class Setup:
@@ -92,7 +92,7 @@ def test_the_tools_come_from_the_table(setup, mode):
 
 
 def test_the_instructions_list_the_tools_that_move_the_camera():
-    assert ("These tools move it: aim, set_zoom, set_focus, recall_preset, aim_at_pixel, aim_at_point."
+    assert ("These tools move it: aim, set_zoom, set_focus, enable_ai, recall_preset, aim_at_pixel, aim_at_point."
             in server.INSTRUCTIONS)
 
 
@@ -105,7 +105,7 @@ def test_the_limits_of_the_server():
 
     listed, instructions = setup.run(use)
     assert {tool.name for tool in listed.tools} == TOOLS
-    refused = ("aim, set_zoom, set_focus, save_preset, delete_preset, aim_at_pixel, aim_at_point, "
+    refused = ("aim, set_zoom, set_focus, enable_ai, save_preset, delete_preset, aim_at_pixel, aim_at_point, "
                "select_camera")
     assert f"--presets-only refuses these tools: {refused}." in instructions
     assert "--no-pictures refuses these tools: take_picture." in instructions
@@ -125,6 +125,9 @@ def test_the_read_only_and_range_limits():
         assert "--read-only" in error_text(setup.call(tool)), tool
     setup = Setup(limits=ServiceLimits(tilt_range=(-5, 10)))
     assert "tilt 11 is not in the range -5 to 10" in error_text(setup.call("aim", {"tilt": 11}))
+    assert "--tilt-range" in error_text(setup.call("enable_ai", {"feature": "auto zoom"}))
+    instructions = server.make_instructions(ServiceLimits(tilt_range=(-5, 10)))
+    assert "--tilt-range refuses these tools: enable_ai." in instructions
 
 
 def test_the_camera_opens_one_time(setup):
@@ -144,6 +147,7 @@ def test_the_control_tools(setup):
     assert setup.call("set_focus", {"level": None}).structured_content == {"auto": True, "level": None}
     assert setup.call("get_ai_status").structured_content["on"] == ["auto zoom"]
     assert setup.call("disable_ai").structured_content == {"turned_off": ["auto zoom"]}
+    assert setup.call("enable_ai", {"feature": "auto zoom"}).structured_content == {"turned_on": ["auto zoom"]}
 
 
 def test_the_preset_tools(setup):

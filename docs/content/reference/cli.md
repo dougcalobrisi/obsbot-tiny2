@@ -25,7 +25,7 @@ positional arguments:
     move           Move the gimbal.
     zoom           Show or set the zoom level.
     focus          Show or set the focus.
-    ai             Show or stop the AI features of the camera.
+    ai             Show, stop or start the AI features of the camera.
     preset         Save and use named poses.
     capture        Save one picture from the camera to a file.
     burst          Save a number of different pictures, and their times, to a folder.
@@ -127,12 +127,14 @@ options:
 ```text
 usage: obsbot-tiny2 ai [-h] ACTION ...
 
-Show or stop the AI features of the camera.
+Show, stop or start the AI features of the camera.
 
 positional arguments:
   ACTION
     status    Show which AI features are on.
     off       Set all AI features to off. The camera stores these settings.
+    on        Set AI features to on. The camera can then move without a command. The
+              camera stores these settings.
 
 options:
   -h, --help  show this help message and exit
@@ -156,6 +158,22 @@ options:
 usage: obsbot-tiny2 ai off [-h]
 
 Set all AI features to off. The camera stores these settings.
+
+options:
+  -h, --help  show this help message and exit
+```
+
+#### `obsbot-tiny2 ai on`
+
+```text
+usage: obsbot-tiny2 ai on [-h] [FEATURE ...]
+
+Set AI features to on. The camera can then move without a command. The camera stores
+these settings.
+
+positional arguments:
+  FEATURE     the name of a feature, in quotation marks; without a name, list the
+              features
 
 options:
   -h, --help  show this help message and exit

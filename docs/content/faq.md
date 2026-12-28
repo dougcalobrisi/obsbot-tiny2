@@ -48,8 +48,9 @@ An AI feature is probably on. Run `obsbot-tiny2 ai off`. See [AI features](guide
 
 ## Does `ai off` change the camera permanently?
 
-The camera stores the settings, so they stay off after you disconnect it. This library cannot set
-them to on again.
+The camera stores the settings, so they stay off after you disconnect it. To set a
+feature to on again, use `obsbot-tiny2 ai on`. It cannot set AI tracking or tracking at power-on to on. See
+[AI features](guides/ai-features.md).
 
 ## Why does the pose not change immediately after a move?
 

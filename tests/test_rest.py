@@ -117,6 +117,9 @@ def test_ai(api):
     assert send(api, "GET", "/v1/ai")[1]["on"] == ["auto zoom"]
     assert send(api, "POST", "/v1/ai/off")[:2] == (200, {"turned_off": ["auto zoom"]})
     assert send(api, "POST", "/v1/ai/off", {})[:2] == (200, {"turned_off": []})
+    assert send(api, "POST", "/v1/ai/on", {"feature": "zone tracking"})[:2] == (200, {"turned_on": ["zone tracking"]})
+    assert send(api, "POST", "/v1/ai/on", {"feature": "AI tracking"})[0] == 400
+    assert send(api, "POST", "/v1/ai/on", {})[0] == 400
 
 
 def test_presets(api):

@@ -27,8 +27,8 @@ obsbot-tiny2 ai off
 ```
 
 > [!WARNING]
-> The camera stores these settings. They stay off after you disconnect the camera. This library
-> cannot set them to on again.
+> The camera stores these settings. They stay off after you disconnect the camera. The library
+> can set most of them to on again, but not AI tracking. See [AI features](../guides/ai-features.md).
 
 ## Step 2: save some presets
 

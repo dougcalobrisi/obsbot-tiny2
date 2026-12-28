@@ -83,6 +83,7 @@ change them.
 | Move to a preset | Refused | Permitted | Permitted |
 | Save or delete a preset | Refused | Refused | Permitted |
 | Set the AI features to off | Refused | Permitted | Permitted |
+| Set an AI feature to on | Refused | Refused | Permitted |
 | Select a different camera | Refused | Refused | Permitted |
 
 `--presets-only` refuses the selection of a different camera. If not, a later move to a preset turns a
@@ -101,6 +102,8 @@ camera:
 obsbot-tiny2 serve --pan-range=-60,60 --tilt-range=-20,20
 ```
 
+- A server with a smaller range also refuses to set an AI feature to on. The feature can turn the camera out
+  of the range.
 - The server examines the target of each move, also of a relative move and of a move to a preset.
 - A move also sends the axis that a request does not give, with its current value. If that value is more
   than 2 degrees out of its range, the server refuses the move. Then give the two axes, with values in the

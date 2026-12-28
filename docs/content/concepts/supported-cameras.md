@@ -43,6 +43,7 @@ These functions are a technical preview:
 - Two or more cameras at the same time. The selection of a camera is tested with one camera.
 - The Tiny 2 (not Lite). All tests with a camera used a Tiny 2 Lite.
 - The servers open the camera again after a disconnection.
+- The functions that set an AI feature to on.
 
 If you use a technical preview, [send a report](https://github.com/dougcalobrisi/obsbot-tiny2/issues).
 
@@ -66,6 +67,7 @@ Python 3.11 and ffmpeg 7.1. It ran as a normal user in the group `video`. The te
 | Zoom and focus | Tested | Tested |
 | Read of the exposure | Tested | Tested |
 | AI status, and the command to set all AI features to off | Partly: all features were off before | Partly: all features were off before |
+| The command to set an AI feature to on | Not tested | Not tested |
 | Presets | Tested | Tested |
 | The control commands | Tested | Tested |
 | Pictures at 1280x720, 1920x1080 and 3840x2160 | Tested | Tested |

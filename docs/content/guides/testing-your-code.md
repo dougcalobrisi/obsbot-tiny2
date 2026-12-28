@@ -43,6 +43,7 @@ Give the camera to your code as an argument. Then your test can give it a `FakeC
 | `set_zoom(level)` | `("set_zoom", level)` |
 | `set_focus(level)` | `("set_focus", level)` |
 | `disable_ai()` | `("disable_ai",)` |
+| `enable_ai(feature)` | `("enable_ai", feature)` |
 | `command(receiver, command, data)` | `("command", receiver, command, data)` |
 
 > [!CAUTION]

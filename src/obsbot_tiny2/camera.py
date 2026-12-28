@@ -218,6 +218,15 @@ class Camera:
         return ai.disable(read=self.read_ai, send_short=self._send_short_command, command=self.command,
                           sleep=self._sleep, monotonic=self._monotonic)
 
+    def enable_ai(self, *features: str) -> list[str]:
+        """Set the given AI features to on. Returns the names of the features that were off.
+
+        The camera can then move or zoom without a command, and it stores these settings. Raises `ValueError`
+        if a name is not in `protocol.FEATURES_WITH_ON_COMMAND`, and `TransportError` if a feature stays off.
+        """
+        return ai.enable(features, read=self.read_ai, command=self.command,
+                         sleep=self._sleep, monotonic=self._monotonic)
+
     def query(self, receiver: int, command: int) -> bytes:
         """Send a framed query to the extension unit and return the data of the answer."""
         with self._lock:

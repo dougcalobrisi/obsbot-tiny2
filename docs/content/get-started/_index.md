@@ -48,7 +48,7 @@ The library refuses a value that is out of range. It does not change the value t
 
 ## Use it with an AI assistant
 
-The MCP server gives an assistant 16 tools for the camera. The assistant can then do tasks such as these:
+The MCP server gives an assistant 17 tools for the camera. The assistant can then do tasks such as these:
 
 - "What can the camera see?" The assistant turns the camera in steps, takes a still picture at each step,
   and describes the room.

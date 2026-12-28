@@ -139,7 +139,7 @@ def _check_camera(arguments: dict[str, str], limits: ServiceLimits, ask: bool) -
                   "stops you from a change")
     else:
         advice = ("tell me that the camera can move without a command. Ask me if you can call `disable_ai`. The "
-                  "camera stores this setting, and these tools cannot set a feature to on again")
+                  "camera stores this setting. `enable_ai` cannot set AI tracking or tracking at power-on to on again")
     pictures = "A picture is not necessary for this task."
     if ask:
         pictures = f"Do not call `take_picture` for this task. If a picture can help, ask me first. {_PICTURE_RULE}"

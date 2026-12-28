@@ -4,7 +4,7 @@ import pytest
 from fakes import ScriptedTransport, make_camera
 
 from obsbot_tiny2 import TransportError, protocol
-from obsbot_tiny2.testing import AI_FEATURES
+from obsbot_tiny2.testing import AI_FEATURES, FakeCamera
 
 
 def all_on() -> ScriptedTransport:
@@ -100,3 +100,53 @@ def test_a_closed_camera_does_not_touch_the_ai_switches():
         with pytest.raises(TransportError, match="closed"):
             call()
     assert transport.writes == []
+
+
+@pytest.mark.parametrize("name", protocol.FEATURES_WITH_ON_COMMAND)
+def test_enable_ai_sets_one_feature_to_on(name):
+    camera, transport = make_camera()
+    assert camera.enable_ai(name) == [name]
+    assert [feature for feature, value in camera.read_ai().items() if value] == [name]
+    code = protocol.COMMAND_AUTO_ZOOM if name == "auto zoom" else protocol.SWITCHES[name][0]
+    assert switch_commands(transport) == [code] and transport.short_commands() == []
+    assert camera.enable_ai(name) == []     # It is on, so the camera gets no command.
+    assert switch_commands(transport) == [code]
+
+
+def test_enable_ai_sets_several_features_to_on():
+    camera, transport = make_camera()
+    transport.auto_zoom = 1
+    assert camera.enable_ai("zone tracking", "auto zoom", "zone tracking") == ["zone tracking"]
+    assert camera.read_ai()["zone tracking"] and camera.read_ai()["auto zoom"]
+
+
+@pytest.mark.parametrize(("names", "message"), [
+    ((), "give one or more AI features"),
+    (("zone tracking", "AI tracking"), "cannot set 'AI tracking' to on"),
+    (("tracking at power-on",), "cannot set 'tracking at power-on' to on"),
+    (("zone tracking", "zoom"), "unknown AI feature 'zoom'"),
+])
+def test_enable_ai_refuses_a_name_before_the_first_command(names, message):
+    camera, transport = make_camera()
+    for each in (camera, FakeCamera()):
+        with pytest.raises(ValueError, match=message):
+            each.enable_ai(*names)
+        assert not any(each.read_ai().values())
+    assert switch_commands(transport) == []
+
+
+@pytest.mark.parametrize("name", protocol.FEATURES_WITH_ON_COMMAND)
+def test_enable_ai_raises_if_a_feature_stays_off(name):
+    camera, transport = make_camera()
+    transport.stuck = {name}
+    start = transport.clock.seconds
+    with pytest.raises(TransportError, match=f"still off: {name}"):
+        camera.enable_ai(name)
+    assert transport.clock.seconds - start >= protocol.SETTLE_SECONDS
+
+
+def test_the_fake_camera_has_the_same_enable_ai():
+    camera = FakeCamera(ai_on=("auto zoom",))
+    assert camera.enable_ai("auto zoom", "gesture: zoom") == ["gesture: zoom"]
+    assert camera.calls == [("enable_ai", "auto zoom", "gesture: zoom")]
+    assert camera.disable_ai() == ["auto zoom", "gesture: zoom"]

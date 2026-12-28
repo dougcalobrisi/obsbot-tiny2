@@ -23,6 +23,9 @@ Take a number of pictures with a fixed interval, and make a video from them. Thi
 
 ## Rules
 
+- **Obey the setting "Let Claude take pictures".** The command does not know this setting. Call the MCP tool
+  `get_status` first. If `limits.no_pictures` is true, stop: take no pictures, and tell the user which setting
+  refuses them. If you cannot read the status, ask the user before you take pictures.
 - **The pictures show the room of the user.** Tell the user where the files go. Do not put them in a
   git repository. Do not read the pictures yourself unless the user asks.
 - **One program uses the video at a time.** If the burst fails with `a different program records the

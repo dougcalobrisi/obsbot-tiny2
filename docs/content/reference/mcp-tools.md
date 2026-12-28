@@ -23,6 +23,7 @@ The options of the server can refuse some tools or some directions. The list alw
 | [`set_focus`](#set_focus) | Lens | no | no |
 | [`get_ai_status`](#get_ai_status) | No | yes | no |
 | [`disable_ai`](#disable_ai) | No | no | yes |
+| [`enable_ai`](#enable_ai) | Possible later | no | yes |
 | [`list_presets`](#list_presets) | No | yes | no |
 | [`save_preset`](#save_preset) | No | no | yes |
 | [`recall_preset`](#recall_preset) | Gimbal and zoom | no | no |
@@ -147,6 +148,23 @@ Set all AI features to off. The camera stores this setting.
 
 ```json
 {"turned_off": ["auto zoom"]}
+```
+
+## enable_ai
+
+Set one AI feature to on. The camera can then move or zoom without a command. The camera stores this
+setting. The description of the tool tells the assistant to ask you first.
+
+**Moves the camera:** the feature can move it later
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `feature` | string | yes | `auto zoom`, `zone tracking`, `gesture: target lock`, `gesture: zoom`, `gesture: dynamic zoom` or `gesture: direction change`. |
+
+**Result:** `turned_on`, the name of the feature if it was off.
+
+```json
+{"turned_on": ["auto zoom"]}
 ```
 
 ## list_presets
